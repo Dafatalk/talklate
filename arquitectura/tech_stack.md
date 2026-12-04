@@ -4,6 +4,20 @@
 
 **Version:** 1.0 (29/10/2026). Cada decision tiene su ADR en `11_decisiones_de_arquitectura_ADR.md` con las alternativas que se compararon, y responde a un driver de `06_drivers_de_arquitectura.md`.
 
+## Como escogimos el stack
+
+Cuando empezamos, en agosto, este documento decia "por decidir" en cada linea. Lo definimos a mediados de octubre, despues de que el profesor nos autorizo construir primero y justificar despues, y lo escogimos con criterios bastante practicos.
+
+El primer criterio fue el template de interfaz. Ya habiamos comprado el template Luna, que esta hecho en Expo, y eso inclino la balanza hacia Expo y React Native. Flutter nos obligaba a aprender Dart y a dejar el template de lado, y hacer dos apps nativas (Swift y Kotlin) era demasiado para un equipo de dos personas. Ademas, con Expo Go podiamos probar en el celular sin compilar. [COMPLETAR: experiencia previa de Julian y Diego con JavaScript, React o Node.js antes del proyecto]
+
+El segundo fue trabajar con un solo lenguaje. Con el backend en Node.js y Express escribimos todo en JavaScript y TypeScript. Python con FastAPI era tentador por el tema de IA, pero en TalkLate la IA se consume por HTTP y no se entrena, asi que no justificaba sumar otro lenguaje.
+
+El tercero fue el costo. Por eso arrancamos con SQLite (cero instalacion), con Qwen local para traducir y con Whisper local para transcribir, porque nada de eso cobra por mensaje. Con el tiempo cambiamos dos de esas piezas porque la calidad pesaba mas: la traduccion paso a Claude en Vertex y la voz a ElevenLabs. Aceptamos el costo por uso a cambio de limites por usuario, y todavia nos falta un tope de gasto diario. [COMPLETAR: presupuesto real que el equipo destino a Google Cloud y ElevenLabs, si lo hay]
+
+La base de datos fue la decision que mas nos costo. Pasamos de SQLite a SurrealDB el 15 de octubre porque el modelo de dominio es una cadena de relaciones y queriamos las combinaciones unicas en el propio esquema. Aprender SurrealDB tuvo su precio: el esquema no cargaba en la version 2.x, la primera conexion autenticaba en cada consulta y eso sumaba unos 420 ms por mensaje hasta que usamos un token de sesion, y como no tiene consultas preparadas como en SQL tuvimos que escribir nuestra propia forma segura de pasar valores (`lit` y `rid`) y probarla contra inyeccion. Una semana despues dudamos y evaluamos volver a PostgreSQL. Nos quedamos con SurrealDB por las razones de ADR-012 y porque la arquitectura hexagonal deja el cambio abierto si algun dia hace falta. [COMPLETAR: cuanto tiempo les tomo aprender SurrealQL y como lo vivieron]
+
+La primera tabla resume el resultado por capa y la segunda explica cada eleccion junto con las alternativas que comparamos.
+
 ## Vista general
 
 | Capa | Tecnologia | ADR |
@@ -49,5 +63,5 @@ El backend sigue una arquitectura hexagonal (puertos y adaptadores, ADR-013):
 ## Como correrlo
 
 - Backend: `backend/` con `npm start` en `http://localhost:3000` (configuracion en `backend/.env`, ver `backend/.env.example`).
-- App: `frontend/` con `npm run web` o Expo Go (SDK 57).
+- App: `frontend/` con `npm run web` o Expo Go (SDK 58).
 - Arranque local: `./run-talklate.sh` (backend y Expo; con `--full` tambien Whisper). La traduccion necesita credenciales de Google (ADC) y la voz una clave de ElevenLabs.
