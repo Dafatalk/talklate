@@ -1,5 +1,5 @@
-// Adaptador del puerto Sintetizador con Azure Speech (voces neuronales). La emocion va en SSML:
-// mstts:express-as (enojo, alegria, tristeza...) y, como respaldo en voces sin estilos, la prosodia.
+// Azure Speech. La emocion va en SSML con mstts:express-as; las voces que no tienen estilos
+// se quedan con la prosodia.
 const { localeVoz, vozPara, expresionPara } = require('../../dominio/voz');
 
 const escapar = (t) => String(t).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));

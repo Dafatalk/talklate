@@ -1,6 +1,5 @@
-// Adaptador del puerto Repositorio (ver puertos/index.js) sobre SQLite (node:sqlite). Misma interfaz
-// async que el adaptador de SurrealDB, para que los casos de uso y las pruebas funcionen con cualquiera.
-// Envuelve la API sincrona en metodos async (sin sorpresas de concurrencia).
+// Repositorio en SQLite para las pruebas. node:sqlite es sincrono, pero los metodos son async
+// para que sean intercambiables con los de SurrealDB.
 const { transaccion } = require('./esquema');
 
 module.exports = function crearRepoSqlite(db) {
@@ -37,7 +36,7 @@ module.exports = function crearRepoSqlite(db) {
   const tokens = {
     async crear({ id, usuario_id, hash, expira }) { corre('INSERT INTO token_refresco (id, usuario_id, hash, expira, revocado) VALUES (?,?,?,?,0)', id, usuario_id, hash, expira); },
     async porHash(hash) { return uno('SELECT * FROM token_refresco WHERE hash = ?', hash) || null; },
-    // Revoca y devuelve el token en un solo paso: si dos pedidos usan el mismo token, solo uno lo obtiene
+    // En un solo paso para que si llegan dos pedidos con el mismo token solo uno lo obtenga
     async consumir(hash, ahora) {
       return uno('UPDATE token_refresco SET revocado = 1 WHERE hash = ? AND revocado = 0 AND expira >= ? RETURNING *', hash, ahora) || null;
     },

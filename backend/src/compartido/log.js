@@ -1,5 +1,4 @@
-// Logs estructurados en JSON (regla transversal 7 y convenciones/seguridad.md seccion 8).
-// Nunca se registran contrasenas, tokens, correos ni el contenido de los mensajes: solo identificadores.
+// Logs en JSON. No registrar contrasenas, tokens, correos ni el texto de los mensajes.
 const CAMPOS_PROHIBIDOS = ['password', 'contrasena', 'token', 'token_refresco', 'correo', 'contenido', 'texto', 'codigo'];
 
 function limpiar(datos = {}) {

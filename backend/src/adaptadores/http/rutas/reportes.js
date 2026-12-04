@@ -1,4 +1,3 @@
-// Adaptador HTTP (entrada) de los reportes de mala traduccion (aplicacion/reportes.js).
 const express = require('express');
 const { requerirSesion, requerirAdmin, ruta } = require('../sesion');
 const { paginar } = require('../../../aplicacion/paginacion');

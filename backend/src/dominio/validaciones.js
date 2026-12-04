@@ -1,4 +1,4 @@
-// Reglas de negocio de arquitectura/modelo_datos.md (Usuario-RN-*, Conversacion-RN-*)
+// Las RN estan en arquitectura/modelo_datos.md.
 const { mal, reglaNegocio } = require('./errores');
 
 const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

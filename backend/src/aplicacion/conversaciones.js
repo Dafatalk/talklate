@@ -1,6 +1,4 @@
-// Caso de uso: conversaciones y mensajes (epicas Gestion de conversaciones, Traduccion de mensajes y
-// Participacion del interlocutor). Aplica las reglas Conversacion-RN-1 a RN-5 y orquesta la
-// traduccion. Solo usa puertos (Repositorio, Cifrador) y el servicio de traduccion; no conoce HTTP.
+// Conversaciones y mensajes: valida, traduce, cifra y guarda.
 const { randomUUID } = require('node:crypto');
 const { mal, reglaNegocio, noEncontrado, ErrorNegocio } = require('../dominio/errores');
 const { detectarIdioma, detectarRegionOrigen } = require('../dominio/analisis');
@@ -13,7 +11,6 @@ const TIPOS_AUDIO = /^audio\/(m4a|mp4|x-m4a|aac|webm|ogg|wav|x-wav|mpeg|3gpp)(;.
 function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor, detectorGenero, log }) {
   const { cifrar, descifrar } = cifrador;
 
-  // --- formato (puro) ---
   function configuracion(lpcs) {
     const f = (x) => x && ({ lenguaje_conversacion_id: x.id, idioma_id: x.lenguaje_id, idioma: x.idioma_nombre, codigo: x.idioma_codigo, region_id: x.region_id, region: x.region_nombre, pais: x.pais_nombre });
     return { origen: f(lpcs.find((x) => x.rol === 'origen')) || null, destino: f(lpcs.find((x) => x.rol === 'destino')) };
@@ -33,7 +30,7 @@ function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor,
     return { id: c.id, nombre: c.nombre, fecha_inicio: c.fecha_inicio, configuracion: cfg, total_mensajes: total, ultimo_mensaje: ultimo ? { contenido: descifrar(ultimo.contenido), traduccion: descifrar(ultimo.contenido_traducido), fecha: ultimo.fecha_creacion } : null };
   }
 
-  // Solo el dueno ve su conversacion; a cualquier otra persona se le responde "no existe"
+  // Si no es del usuario respondemos "no existe" para no revelar que existe
   async function delUsuario(usuarioId, id) {
     const c = await repo.conversaciones.delUsuario(id, usuarioId);
     if (!c) throw noEncontrado('No encontramos esa conversacion.');
@@ -47,7 +44,6 @@ function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor,
     return l;
   }
 
-  // HU Crear conversacion + Configurar parametros (Conversacion-RN-1, RN-3, RN-4)
   async function crear(usuarioId, datos) {
     const nombre = datos.nombre === undefined || V.texto(datos.nombre) === '' ? 'Nueva Conversacion' : V.validarNombreConversacion(datos.nombre);
     const destino = await idiomaActivo(datos.idioma_destino_id, 'al que quieres traducir');
@@ -69,14 +65,12 @@ function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor,
     return resumen(await repo.conversaciones.porId(id));
   }
 
-  // HU Consultar mi historial: las mas recientes primero
   async function listar(usuarioId) {
     const filas = await repo.conversaciones.listarDeUsuario(usuarioId);
     const lista = await Promise.all(filas.map(resumen));
     return lista.sort((a, b) => ((b.ultimo_mensaje && b.ultimo_mensaje.fecha) || b.fecha_inicio).localeCompare((a.ultimo_mensaje && a.ultimo_mensaje.fecha) || a.fecha_inicio));
   }
 
-  // HU Abrir una conversacion anterior
   async function abrir(usuarioId, id) {
     const c = await delUsuario(usuarioId, id);
     log.info('acceso_conversacion', { usuario_id: usuarioId, conversacion_id: c.id });
@@ -90,7 +84,6 @@ function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor,
     return m;
   }
 
-  // HU Renombrar una conversacion (Conversacion-RN-4, RN-5)
   async function renombrar(usuarioId, id, nombreEntrada) {
     const c = await delUsuario(usuarioId, id);
     const nombre = V.validarNombreConversacion(nombreEntrada);
@@ -98,7 +91,6 @@ function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor,
     return resumen({ ...c, nombre });
   }
 
-  // HU Eliminar una conversacion
   async function eliminar(usuarioId, id) {
     const c = await delUsuario(usuarioId, id);
     await repo.conversaciones.eliminar(c.id);
@@ -118,8 +110,6 @@ function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor,
     await repo.conversaciones.crearLpc({ id: randomUUID(), nombre: `LC${(await repo.conversaciones.contarLpc(c.id)) + 1}`, convId: c.id, lenguajeId: origen.id, regionId, rol: 'origen' });
   }
 
-  // HU Ingresar mensaje (voz/texto), Traducir, Reconocer idioma origen, Recibir por el mismo canal,
-  // Recibir y responder (interlocutor)
   async function enviarMensaje(usuarioId, id, datos, { prosodia = null, generoVoz = null } = {}) {
     const c = await delUsuario(usuarioId, id);
     const contenido = V.validarContenidoMensaje(datos.contenido);
@@ -159,8 +149,7 @@ function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor,
     }
 
     log.info('traduccion', { conversacion_id: c.id, motor: t.motor, duracion_ms: Date.now() - inicio, canal: canalNombre, aproximada: !!t.aproximada });
-    // Genero para elegir la voz: manda la agudeza de la voz (canal de voz); si no se pudo medir, cae a
-    // la inferencia por texto del motor y, al final, al default del sintetizador.
+    // Primero el genero medido en el audio, despues el que dedujo el modelo del texto
     const genero = generoVoz || t.genero || null;
     const tono = tonos.find((x) => x.nombre === t.tono) || tonos.find((x) => x.nombre === 'Neutral') || tonos[0];
     const canal = await repo.catalogo.canalPorNombre(canalNombre);
@@ -186,10 +175,9 @@ function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor,
     };
   }
 
-  // HU Ingresar mi mensaje hablando: el audio llega grabado desde la app, se pasa a texto (puerto
-  // Transcriptor), se mide COMO se dijo (prosodia) y sigue el mismo flujo de un mensaje, por el canal Voz.
+  // Transcribe el audio, mide la prosodia y sigue como un mensaje normal por el canal Voz.
   async function enviarMensajeVoz(usuarioId, id, datos) {
-    const c = await delUsuario(usuarioId, id); // primero se verifica que la conversacion sea del usuario
+    const c = await delUsuario(usuarioId, id); // antes de gastar en transcribir
     if (!transcriptor || !transcriptor.disponible()) throw new ErrorNegocio(503, 'La transcripcion de voz no esta configurada en el servidor. Escribe tu mensaje por ahora.');
     const tipo = String(datos.tipo || 'audio/m4a');
     if (!TIPOS_AUDIO.test(tipo)) throw mal('El formato de audio no es compatible.');
@@ -214,8 +202,6 @@ function crearServicioConversaciones({ repo, traduccion, cifrador, transcriptor,
     if (!texto) throw reglaNegocio('No escuchamos nada en el audio. Acercate al microfono e intenta de nuevo.');
 
     const prosodia = analizarProsodia(datos.prosodia, texto);
-    // Genero por la agudeza de la voz (reemplaza la inferencia por texto, que fallaba en ingles). Si el
-    // detector no esta disponible o el pitch es ambiguo, generoVoz queda null y enviarMensaje cae al texto.
     let generoVoz = null;
     if (detectorGenero && detectorGenero.disponible()) {
       try { ({ genero: generoVoz } = await detectorGenero.detectar({ audio })); }

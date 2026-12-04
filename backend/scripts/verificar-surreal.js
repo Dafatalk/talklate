@@ -1,6 +1,5 @@
-// Verificacion en vivo del repositorio SurrealDB contra la instancia corriendo.
-// Uso: node scripts/verificar-surreal.js   (respeta SURREAL_* del entorno)
-// No es parte del runtime; es una prueba de humo de los adaptadores.
+// Prueba el repositorio de SurrealDB contra la instancia real (usa las variables SURREAL_*).
+// Uso: node scripts/verificar-surreal.js
 process.env.TALKLATE_LOGS = process.env.TALKLATE_LOGS || 'silencio';
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
@@ -74,7 +73,6 @@ async function main() {
     assert.equal(await repo.recuperaciones.ultimaVigente(uid), null);
   });
 
-  // --- catalogo -----------------------------------------------------------------------
   let esId, enId, antioquiaId, canalTextoId, entonacionId;
   await paso('catalogo: idiomas activos con regiones, entonaciones, canales', async () => {
     const cat = await repo.catalogo.obtener({ todos: false });
@@ -97,7 +95,6 @@ async function main() {
     assert.equal((await repo.catalogo.lenguajePorCodigoActivo('es')).id, esId);
   });
 
-  // --- conversacion + lpc -------------------------------------------------------------
   const convId = randomUUID();
   const lpcDestinoId = randomUUID();
   const lpcOrigenId = randomUUID();
@@ -117,7 +114,6 @@ async function main() {
     assert.equal(destino.pais_codigo, 'CO');
   });
 
-  // --- mensaje (original + destino) ---------------------------------------------------
   const moId = randomUUID();
   const mdId = randomUUID();
   await paso('crear mensaje (original + traduccion) y leerlo', async () => {
@@ -136,7 +132,6 @@ async function main() {
     assert.ok((await repo.mensajes.ultimo(convId)).contenido_traducido);
   });
 
-  // --- reportes -----------------------------------------------------------------------
   await paso('reportes: crear, consultar join, actualizar', async () => {
     assert.ok(await repo.reportes.mensajeDestinoPropio(mdId, uid), 'md no es del usuario');
     assert.equal(await repo.reportes.existe(mdId, uid), false);

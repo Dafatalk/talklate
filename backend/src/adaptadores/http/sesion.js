@@ -1,5 +1,3 @@
-// Adaptador HTTP de las sesiones: lee la cabecera Authorization y delega en el caso de uso
-// (aplicacion/sesiones.js). Tambien exige el rol de administrador donde corresponde.
 const { prohibido } = require('../../dominio/errores');
 const log = require('../../compartido/log');
 
@@ -27,7 +25,7 @@ function requerirAdmin(req, _res, next) {
   next();
 }
 
-// Envuelve un manejador async para que los errores lleguen al manejador central de Express
+// Express 4 no atrapa los errores de funciones async
 const ruta = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 module.exports = { requerirSesion, requerirAdmin, ruta };

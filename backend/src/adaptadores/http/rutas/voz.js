@@ -1,5 +1,4 @@
-// Adaptador HTTP (entrada) de la voz natural (aplicacion/voz.js). POST /voz pide sesion; el audio se
-// descarga por GET /voz/audio/:id con un id aleatorio de un solo uso corto (vence en minutos).
+// GET /voz/audio/:id va sin sesion: el id es aleatorio y vence en minutos.
 const express = require('express');
 const { requerirSesion, ruta } = require('../sesion');
 const { crearLimite, porUsuario } = require('../limites');

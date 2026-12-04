@@ -1,6 +1,4 @@
-// Raiz de composicion de la arquitectura hexagonal (ADR-013). Es el UNICO lugar que conoce a la vez
-// los casos de uso y los adaptadores concretos: lee la configuracion (variables de entorno), elige
-// cada adaptador, verifica que cumpla su puerto y entrega los casos de uso armados al adaptador HTTP.
+// Arma los casos de uso con los adaptadores que piden las variables de entorno.
 const log = require('./compartido/log');
 const { asegurarPuerto, asegurarRepositorio, NOTIFICADOR, CIFRADOR, TRANSCRIPTOR, SINTETIZADOR, DETECTOR_GENERO, HASHEADOR, FIRMADOR_TOKENS } = require('./puertos');
 const { crearHasheadorBcrypt } = require('./adaptadores/credenciales/bcrypt');
@@ -27,18 +25,14 @@ const { crearServicioProblemas } = require('./aplicacion/problemas');
 
 const esProduccion = (entorno) => entorno.NODE_ENV === 'production';
 
-// Cadena de motores segun TRADUCTOR (ADR-004):
-//   auto (por defecto): Qwen -> Claude (si esta disponible) -> reglas
-//   qwen: Qwen -> reglas · claude: Claude -> reglas · local: solo reglas
-// Claude se sirve por Google Vertex AI (Sonnet, auth por ADC) cuando ANTHROPIC_USE_VERTEX esta activo;
-// si no, por la API directa de Anthropic (necesita ANTHROPIC_API_KEY). Ver adaptadores/traduccion/{vertex,claude}.js.
+// TRADUCTOR: auto (qwen, claude, reglas), qwen, claude o local (solo reglas).
+// Con ANTHROPIC_USE_VERTEX Claude va por Vertex; si no, por la API de Anthropic.
 function crearMotores(entorno = process.env, { fetchFn } = {}) {
   const modo = (entorno.TRADUCTOR || 'auto').toLowerCase();
   const usaVertex = /^(1|true|si|sí|on|yes)$/i.test(String(entorno.ANTHROPIC_USE_VERTEX || ''));
   const qwen = () => crearMotorQwen({ url: entorno.OLLAMA_URL || undefined, modelo: entorno.QWEN_MODEL || undefined, timeoutMs: Number(entorno.QWEN_TIMEOUT_MS) || undefined, fetchFn });
-  // Region propia de TalkLate (default 'global'): Claude en Vertex NO se sirve en todas las regiones
-  // (p. ej. us-central1, el default del SDK, falla). No usamos CLOUD_ML_REGION para no heredar una
-  // region generica de GCP que no sirva para Claude. Sobreescribible con TALKLATE_VERTEX_REGION.
+  // Claude no esta en todas las regiones de Vertex (us-central1, el default del SDK, falla).
+  // Por eso no leemos CLOUD_ML_REGION y usamos TALKLATE_VERTEX_REGION (default 'global').
   const claude = () => (usaVertex
     ? crearMotorVertex({
       proyecto: entorno.ANTHROPIC_VERTEX_PROJECT_ID,
@@ -53,14 +47,12 @@ function crearMotores(entorno = process.env, { fetchFn } = {}) {
   return [qwen(), claude(), reglas];
 }
 
-// Voz natural segun VOZ_MOTOR (ADR-015): auto (ElevenLabs -> Azure -> OpenAI compatible),
-// elevenlabs, azure, openai o ninguno (ninguno = la app usa la voz del celular)
+// VOZ_MOTOR: auto (elevenlabs, azure, openai), uno de esos, o ninguno (la app usa la voz del celular)
 function crearSintetizadores(entorno = process.env, { fetchFn } = {}) {
   const modo = (entorno.VOZ_MOTOR || 'auto').toLowerCase();
   const azure = () => crearSintetizadorAzure({ clave: entorno.AZURE_SPEECH_KEY, region: entorno.AZURE_SPEECH_REGION, fetchFn });
   const openai = () => crearSintetizadorOpenAI({ url: entorno.VOZ_URL, modelo: entorno.VOZ_MODELO || undefined, voz: entorno.VOZ_NOMBRE || undefined, apiKey: entorno.VOZ_API_KEY, fetchFn });
-  // ElevenLabs: voces por locale (es-CO=paisa, en-US=New York) con par hombre/mujer. El genero se detecta
-  // por mensaje (lo infiere el modelo de traduccion); si no hay pista usa ELEVENLABS_GENERO (default hombre).
+  // Si no se sabe el genero de quien habla se usa ELEVENLABS_GENERO.
   const paisa = { hombre: entorno.ELEVENLABS_VOZ_PAISA_HOMBRE, mujer: entorno.ELEVENLABS_VOZ_PAISA_MUJER };
   const newYork = { hombre: entorno.ELEVENLABS_VOZ_NY_HOMBRE, mujer: entorno.ELEVENLABS_VOZ_NY_MUJER };
   const elevenlabs = () => crearSintetizadorElevenLabs({
@@ -85,8 +77,7 @@ function crearTraduccion(entorno = process.env, opciones = {}) {
   return crearServicioTraduccion({ motores: opciones.motores || crearMotores(entorno, opciones), log });
 }
 
-// Deteccion de genero por la agudeza de la voz segun GENERO_VOZ: auto/pitch (por defecto, usa ffmpeg)
-// o ninguno (desactiva; cae a la inferencia por texto y al default). Ver adaptadores/audio/genero.js.
+// GENERO_VOZ=ninguno apaga la deteccion por audio (necesita ffmpeg).
 function crearDetectorGenero(entorno = process.env) {
   const habilitado = (entorno.GENERO_VOZ || 'auto').toLowerCase() !== 'ninguno';
   return crearDetectorGeneroPitch({ ffmpegPath: entorno.FFMPEG_PATH || undefined, habilitado, timeoutMs: Number(entorno.GENERO_VOZ_TIMEOUT_MS) || undefined });
@@ -99,14 +90,13 @@ function secretoJwt(entorno) {
   return 'secreto-solo-desarrollo';
 }
 
-// Arma todos los casos de uso sobre un repositorio ya creado. Cada adaptador se puede reemplazar
-// (por ejemplo, en pruebas) pasandolo en "adaptadores".
+// Las pruebas pueden pasar sus propios adaptadores en "adaptadores".
 function componer({ repo, entorno = process.env, adaptadores = {} }) {
   asegurarRepositorio(repo);
   const cifrador = asegurarPuerto('cifrador', adaptadores.cifrador || crearCifradorAesGcm({ secreto: entorno.TALKLATE_CLAVE_CIFRADO, produccion: esProduccion(entorno) }), CIFRADOR);
   const notificador = asegurarPuerto('notificador', adaptadores.notificador || crearNotificadorConsola({ modo: entorno.CORREO_MODO || 'consola', produccion: esProduccion(entorno) }), NOTIFICADOR);
   const traduccion = crearTraduccion(entorno, { motores: adaptadores.motores, fetchFn: adaptadores.fetchFn });
-  // Whisper (API compatible con OpenAI): local con speaches/faster-whisper o whisper.cpp, o en la nube
+  // Cualquier servidor con la API de Whisper de OpenAI (speaches, whisper.cpp o la nube)
   const transcriptor = asegurarPuerto('transcriptor', adaptadores.transcriptor || crearTranscriptorWhisper({
     url: entorno.TRANSCRIPCION_URL, modelo: entorno.TRANSCRIPCION_MODELO || undefined, apiKey: entorno.TRANSCRIPCION_API_KEY,
     timeoutMs: Number(entorno.TRANSCRIPCION_TIMEOUT_MS) || undefined, fetchFn: adaptadores.fetchFn,
@@ -134,7 +124,7 @@ function componer({ repo, entorno = process.env, adaptadores = {} }) {
   };
 }
 
-// Adaptador de persistencia segun DB_DRIVER: 'surreal' (fuente de verdad, ADR-012) o 'sqlite' (pruebas)
+// DB_DRIVER: 'surreal' o 'sqlite' (solo pruebas)
 function crearPersistencia(entorno = process.env) {
   const driver = (entorno.DB_DRIVER || 'surreal').toLowerCase();
   if (driver === 'sqlite') {

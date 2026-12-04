@@ -52,7 +52,7 @@ async function main() {
   assert.ok(hist.datos.data.some((c) => c.id === convId));
   console.log(`  OK  historial (${hist.datos.pagination.total} conversaciones)`);
 
-  // limpieza: borrar la cuenta de prueba (cascada)
+  // borra la cuenta de prueba y todo lo suyo
   const del = await api('DELETE', '/usuarios/yo', { password: 'Clave123!' }, token);
   assert.equal(del.estado, 204);
   console.log('  OK  borrar cuenta de prueba (cascada)');

@@ -1,4 +1,4 @@
-// Base de datos SQLite (node:sqlite, incluido en Node 22). Modelo basado en arquitectura/modelo_datos.md
+// Esquema SQLite para las pruebas (node:sqlite viene con Node 22).
 const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS problema (
 );
 `;
 
-// Alcance del proyecto: solo espanol (Colombia/Antioquia) e ingles (EE.UU./New York).
+// Semilla del MVP: espanol de Antioquia e ingles de New York.
 const PAISES = [['Colombia', 'CO'], ['Estados Unidos', 'US']];
 const REGIONES = [
   // [nombre, pais, lenguajes]
@@ -204,7 +204,6 @@ function sembrar(db) {
   }
 }
 
-// Ejecuta fn dentro de una transaccion
 function transaccion(db, fn) {
   db.exec('BEGIN');
   try {

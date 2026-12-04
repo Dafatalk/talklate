@@ -1,7 +1,5 @@
-// Caso de uso: convertir una traduccion en voz natural con la emocion del mensaje (ADR-015).
-// Prueba los sintetizadores en orden; si ninguno esta configurado responde 503 y la app usa la voz
-// del celular. El audio queda unos minutos en memoria con un id aleatorio para que el reproductor
-// lo pida por URL (asi no hay que guardar archivos en el celular).
+// Convierte la traduccion en voz. Sin sintetizador configurado responde 503 y la app usa la voz
+// del celular. El audio queda unos minutos en memoria para que el reproductor lo pida por URL.
 const crypto = require('node:crypto');
 const { ErrorNegocio } = require('../dominio/errores');
 
