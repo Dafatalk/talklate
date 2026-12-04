@@ -1,209 +1,257 @@
-# Revision del proyecto contra el framework SoftVerse
+# Revision del proyecto contra SoftVerse (14/10/2026)
 
-**Fecha:** 2026-10-14. **Alcance:** documentos de `contexto.md`, `requerimientos/`, `arquitectura/`, `componentes/`, `convenciones/`, `seguimiento/`, el Excel `Mapa de Impacto.xlsx`, el historial de git y el codigo de `backend/` y `frontend/`.
+El 14/10/2026 revisamos todo el proyecto buscando contradicciones: cosas que un documento afirma y
+otro desmiente, o que el codigo no cumple. El profesor Farid nos habia advertido que los jurados
+buscan justamente eso. Revisamos `contexto.md`, `requerimientos/`, `arquitectura/`,
+`componentes/`, `convenciones/`, `seguimiento/`, el Excel del mapa de impacto, el historial de git
+y el codigo de `backend/` y `frontend/`.
 
-Objetivo: encontrar contradicciones que un jurado pueda usar para "clavar el cuchillo", como dijo Farid: lo que se dice en un artefacto y se contradice en otro. Cada punto trae la pregunta probable y que hacer.
+Clasificamos cada hallazgo como alto (podia tumbar la sustentacion), medio (pregunta incomoda) o
+bajo (detalle). Este documento es el registro de esa revision; lo que corregimos despues esta al
+final de cada punto y en la bitacora.
 
-Severidad: **ALTA** (puede tumbar la sustentacion), **MEDIA** (pregunta incomoda), **BAJA** (detalle).
+## Que corregimos (issue #1, rama `fix/1-revision-sustentacion`)
 
-## Estado de las correcciones (issue #1, rama `fix/1-revision-sustentacion`)
+Casi todo quedo corregido en el issue #1. El historial de git contra la metodologia (1.1) lo
+corregimos desde ese momento: issue #1, rama fix, commits convencionales, PR, un issue por historia
+y la prueba de concepto documentada como spike en `marco_metodologico.md`. El uso de IA (1.2) quedo
+declarado en la seccion 7 del marco metodologico. Las fases y el "stack por decidir" (1.3) los
+arreglamos en `.softverse/estado_fases.json`, `AGENTS.md`, las convenciones, las vistas y el acta
+`records/2026-10-14-reunion-presencial.md`. Las dos versiones del mapa (1.4) quedaron en una sola,
+con el `.md` generado desde el Excel.
 
-| Punto | Estado | Donde |
-| --- | --- | --- |
-| 1.1 Git contra metodologia | Corregido desde ahora: issue #1, rama fix, commits convencionales, PR; issues por HU; spike documentado | `marco_metodologico.md`, issues de GitHub |
-| 1.2 Uso de IA | Declarado | `marco_metodologico.md` seccion 7 |
-| 1.3 Fases y "stack por decidir" | Corregido | `.softverse/estado_fases.json`, `AGENTS.md`, convenciones, vistas, acta `records/2026-10-14-reunion-presencial.md` |
-| 1.4 Dos versiones del mapa | Corregido: el `.md` sale del Excel | `requerimientos/mapa_impacto.md`, `req.md` |
-| 2.1 Impactos SMART | Corregido: objetivo SMART e indicador por impacto | Excel columna H |
-| 2.2 a 2.4 | Corregidos | Excel |
-| 2.5 Interlocutor | Corregido: impacto "sin instalar la app ni crear cuenta" y pista en la app | Excel, `TranslatorInput` |
-| 2.6 Cerrar sesion | Revertido por indicacion del mentor: va en el sprint 2 por valor, sin mirar dependencias | Excel, `planificacion_sprints.md` |
-| 2.7 Traducir como HU | Para validar con Farid | `validar_en_reunion.md` |
-| 3.1 a 3.4 | Corregidos: alcance precisado y journey ajustado | `contexto.md`, `especificacion_vistas_ui.md` |
-| 4 Modelo contra base | Corregido en el `.md`; falta Excel del modelo y MER (Julian) | `modelo_datos.md` |
-| 5.1 a 5.4 Seguridad y datos | Corregidos | matriz, politica, backend |
-| 6.1 Idioma del codigo | Decidido: ADR-009 y regla actualizada | `decisiones.md` |
-| 6.2 API | Corregido | `backend/openapi.yaml` |
-| 6.3 Pruebas | Corregido: cobertura medida y CI | `npm run coverage`, `.github/workflows/ci.yml` |
-| 6.4 Otros | Corregidos | `.editorconfig`, `.gitattributes`, CSV sin BOM, C4 |
-| 7.1 a 7.3 ADR y drivers | Corregidos; falta medir con Qwen | `decisiones.md`, `drivers.md` |
-| 8 Planificacion | Corregido | `planificacion_sprints.md` |
+En el mapa de impacto (2.1 a 2.5) dejamos un objetivo SMART con indicador por impacto en la
+columna H del Excel y la historia del Interlocutor como "sin instalar la app ni crear cuenta", con
+una pista en `TranslatorInput`. El punto 2.6 (Cerrar sesion) lo revertimos por indicacion del
+profesor: va en el sprint 2 por valor, sin mirar dependencias. El 2.7 (Traducir como historia)
+quedo para validarlo con el.
 
----
-
-## 1. Coherencia metodologica (lo mas peligroso)
-
-### 1.1 ALTA - El historial de git contradice la metodologia
-- **Hechos:** las convenciones (`convenciones/git-versionamiento.md`) dicen GitFlow con ramas `feature/{issue}-...`, flujo issue-first, PR con revision cruzada y commits convencionales (`feat(traductor): ... (#12)`). En el repo no hay issues, ni ramas feature, ni PR: se subio directo a `develop`, con mensajes en otro formato.
-- **Hechos:** el plan dice que el sprint 1 empieza el 19/10/2026, pero el backend y el frontend completos estan en commits del 14/10/2026, antes del sprint 1.
-- **Pregunta probable:** "Dicen que trabajaron con Scrum en 3 sprints desde el 19 de octubre, pero el codigo ya estaba el 14. Muestrenme los issues y los PR de cada historia."
-- **Que hacer:** desde el sprint 1 trabajar como dice la convencion: un issue por HU (HU0001 a HU0025), una rama `feature/{issue}-...` por issue, PR revisado por el otro integrante, commits con `(#N)`. Presentar lo del 14/10 como **spike / prueba de concepto** (el artefacto "Spikes/Pruebas de concepto" esta en la lista de etapas) y no como el sprint 1. Si no van a usar GitFlow, cambien la convencion; lo que no puede pasar es que la convencion diga una cosa y el repo otra.
-
-### 1.2 ALTA - Uso de IA visible en el repositorio
-- **Hechos:** la mayoria de commits tienen como autor "Claude" y la linea "Co-Authored-By: Claude". Farid advirtio que los jurados revisan el uso de IA.
-- **Pregunta probable:** "Quien escribio este codigo?"
-- **Que hacer:** **no ocultarlo**: declararlo en el Marco metodologico (que se uso un asistente de IA, para que tareas, y como lo revisaron y validaron ustedes). Lo que si deben poder hacer es explicar cada parte del codigo y cada decision; repasen el backend y el frontend antes de la sustentacion. Desde ahora, que los commits los hagan ustedes con lo que entienden y revisan.
-
-### 1.3 ALTA - Las fases del framework dicen que el codigo no deberia existir
-- **Hechos:** `.softverse/estado_fases.json` dice F2 "desbloqueada", F3 "bloqueada" y F6 a F8 "bloqueadas". `AGENTS.md`, `convenciones/README.md`, `componentes/especificacion_vistas_ui.md` y `requerimientos/mapa_impacto.md` dicen que el stack "no esta decidido" y que "no hay template". Pero ya hay stack, template y codigo.
-- **Pregunta probable:** "Si su framework bloquea la construccion hasta cerrar la arquitectura, como construyeron?"
-- **Que hacer:** actualizar el estado de fases y esos documentos. Argumento valido: Farid autorizo empezar a construir ("primero hacer y luego argumentar") y eso se registra como decision en el acta de la reunion. Hoy esa reunion no esta en `seguimiento/records/` (solo esta la del 15/08): agreguen el acta de la reunion presencial.
-
-### 1.4 MEDIA - Dos versiones distintas del mapa de impacto
-- **Hechos:** `requerimientos/mapa_impacto.md` y `requerimientos/req.md` siguen con la version vieja: actor "Inteligencia Artificial", 10 entregables viejos, sin Interlocutor ni Administrador. El Excel tiene la version nueva: 6 epicas, 25 HU y actores Interlocutor y Administrador.
-- **Pregunta probable:** "En este documento la IA es un actor y en el Excel no. Cual es el bueno?"
-- **Que hacer:** decidir que el Excel es la fuente de verdad y actualizar los `.md`, o borrar lo que ya no aplica. Tambien hay que explicar por que la IA dejo de ser actor (no es una persona que se beneficie: es parte del sistema).
+Tambien corregimos la vision y el journey (3.1 a 3.4), el modelo de dominio en el `.md` (faltaba el
+Excel del modelo y el MER, que le tocaban a Julian), la seguridad y los datos (5.1 a 5.4), el idioma
+del codigo con ADR-009, la API con `backend/openapi.yaml`, las pruebas con cobertura medida y CI,
+y detalles como `.editorconfig`, `.gitattributes`, el CSV sin BOM y los diagramas C4. Los ADR y
+drivers (7.1 a 7.3) quedaron corregidos, salvo la medicion, y la planificacion (8) tambien.
 
 ---
 
-## 2. Mapa de impacto e historias de usuario
+## 1. Coherencia metodologica
 
-### 2.1 ALTA - Los impactos no son SMART
-- **Hechos:** Farid insistio en que el impacto es un objetivo SMART (especifico, medible, alcanzable, relevante, con tiempo). Ningun impacto tiene una medida ni un plazo. El "Why" es el parrafo de la vision, no un objetivo de negocio medible.
-- **Pregunta probable:** "Como saben si lograron el impacto?"
-- **Que hacer:** agregar a cada impacto un indicador y un plazo. Ejemplo: "Que el 80 % de los mensajes de prueba con modismos se traduzcan con su equivalente cultural, al terminar la liberacion 1". Y un Why medible, ejemplo: "Lograr que X usuarios de prueba sostengan una conversacion completa con alguien que habla otro idioma".
+### 1.1 Alto. El historial de git contradecia la metodologia
 
-### 2.2 MEDIA - Impactos casi repetidos
-- **Hechos:** fila 5 ("Comunicarse de inmediato sin repetir la configuracion de idioma en cada mensaje") y fila 6 ("Conversar de forma fluida y continua sin reconfigurar los idiomas ni los parametros en cada mensaje") dicen practicamente lo mismo y van a la misma epica.
-- **Que hacer:** unirlos o diferenciarlos (por ejemplo, el 5 sobre empezar rapido y el 6 sobre mantener el contexto de la charla).
+Las convenciones (`convenciones/git-versionamiento.md`) dicen GitFlow con ramas
+`feature/{issue}-...`, issue primero, PR con revision cruzada y commits convencionales
+(`feat(traductor): ... (#12)`). En el repo no habia issues, ramas feature ni PR: todo se habia
+subido directo a `develop` con mensajes en otro formato. Ademas el plan decia que el sprint 1
+empezaba el 19/10/2026, pero el backend y el frontend completos estaban en commits del 14/10.
 
-### 2.3 MEDIA - Impacto del Administrador redactado como funcion
-- **Hechos:** fila 12: "Gestionar la configuracion de la aplicacion a nivel de idiomas o regiones" es una actividad, no un beneficio. Ademas sigue la duda en la columna DUDAS ("esto lo hace un administrador?").
-- **Que hacer:** redactarlo como beneficio (ej. "Ampliar la oferta de idiomas y regiones con calidad confiable") y borrar la duda cuando la resuelva Farid.
+La pregunta que esperabamos era: "Dicen que trabajaron con Scrum en 3 sprints desde el 19 de
+octubre, pero el codigo ya estaba el 14. Muestren los issues y los PR de cada historia."
 
-### 2.4 MEDIA - Trazabilidad rota en una historia
-- **Hechos:** HU0023 "Consultar los idiomas disponibles" esta en la epica Administracion de idiomas y regiones, pero su "Para" es el impacto de la fila 5, que en el mapa apunta a la epica Gestion de conversaciones.
-- **Que hacer:** o se mueve a Gestion de conversaciones, o en el mapa el impacto 5 tambien apunta a Administracion. Farid dijo que un impacto puede ir a varios entregables, pero tiene que estar escrito asi en el mapa.
+Decidimos trabajar desde el sprint 1 como dice la convencion (un issue por historia, una rama por
+issue, PR revisado por el otro y commits con `(#N)`) y presentar lo del 14/10 como spike o prueba
+de concepto, que es un artefacto que la lista de etapas ya contempla. Si no ibamos a usar GitFlow
+habia que cambiar la convencion; lo que no podia pasar era que dijera una cosa y el repo otra.
 
-### 2.5 ALTA - El Interlocutor "no opera la aplicacion", pero en la app si la opera
-- **Hechos:** el impacto dice "sin necesidad de conocer ni operar la aplicacion". En la app, para que el Interlocutor responda, alguien toca "Otra persona" en el celular del usuario y escribe o dicta la respuesta.
-- **Pregunta probable:** "Si no opera la app, quien escribe su respuesta?"
-- **Que hacer:** definir el escenario con claridad. Ejemplo: "el usuario le acerca el celular y la otra persona solo habla; el usuario cambia a 'Otra persona'". O cambiar el impacto a "sin instalar la aplicacion ni crear cuenta", que si es verdad.
+### 1.2 Alto. El uso de IA se ve en el repositorio
 
-### 2.6 MEDIA - "Cerrar sesion" va antes que "Iniciar sesion"
-- **Hechos:** en la planificacion, HU0018 "Cerrar sesion" quedo en el sprint 2 como relleno, e "Iniciar sesion" y "Registrarme" en el sprint 3.
-- **Pregunta probable:** "Como entregan cerrar sesion si todavia no hay inicio de sesion?"
-- **Que hacer:** la regla de Farid es priorizar por valor, pero cerrar sesion no tiene valor sin iniciar sesion. Pasen "Cerrar sesion" al sprint 3 y usen otra historia pequena de relleno en el sprint 2.
+La mayoria de los commits tenian como autor a "Claude" o la linea "Co-Authored-By: Claude", y el
+profesor nos habia advertido que los jurados revisan el uso de IA. La pregunta obvia es quien
+escribio el codigo.
 
-### 2.7 MEDIA - "Traducir mi mensaje" como historia
-- Farid dijo antes que "procesar mensaje" era un detalle interno (analogia del cajero) y despues nombro "traducir el mensaje" en el audio. Confirmenlo en la reunion y tengan lista la respuesta.
+Decidimos no ocultarlo y declararlo en el marco metodologico: que usamos un asistente de IA, para
+que tareas y como revisamos lo que producia. Lo que si nos toca es poder explicar cada parte del
+codigo y cada decision, asi que antes de la sustentacion repasamos el backend y el frontend. Desde
+ahi los commits los hacemos nosotros con lo que entendemos y revisamos.
 
----
+### 1.3 Alto. Las fases del framework decian que el codigo no deberia existir
 
-## 3. Vision contra lo que la app hace
+`.softverse/estado_fases.json` tenia F2 desbloqueada, F3 bloqueada y F6 a F8 bloqueadas.
+`AGENTS.md`, `convenciones/README.md`, `componentes/especificacion_vistas_ui.md` y
+`requerimientos/mapa_impacto.md` decian que el stack no estaba decidido y que no habia template. Ya
+habia stack, template y codigo.
 
-### 3.1 ALTA - "Detecta acentos" pero la voz llega como texto
-- **Hechos:** la vision dice que TalkLate "interpreta jerga local, acentos y variaciones regionales" y hay un impacto de "detectar el acento". En la app el dictado lo hace el navegador o el teclado y llega **texto**; la "region de origen" se adivina por palabras tipicas (parce, wey, che), no por el acento de la voz.
-- **Pregunta probable:** "Muestren como detectan el acento."
-- **Que hacer:** decir con precision que hoy se detecta la **variante regional por el vocabulario**, y que la deteccion de acento por audio es trabajo futuro. O bajar la promesa en la vision.
+Si nos preguntaban como construimos si el framework bloquea la construccion hasta cerrar la
+arquitectura, la respuesta es que el profesor nos autorizo a empezar ("primero hacer y luego
+argumentar"). Para que eso quedara registrado faltaba el acta de la reunion presencial en
+`seguimiento/records/`, donde solo estaba la del 15/08. La agregamos y actualizamos esos
+documentos.
 
-### 3.2 MEDIA - "Tiempo real"
-- **Hechos:** la traduccion es por turnos (cada mensaje se envia y vuelve), no simultanea. El catalogo de patrones dice que el tiempo real "puede requerir streaming/WebSocket". El driver de 3 segundos no se ha medido, y con Qwen local en un portatil puede tardar mas.
-- **Que hacer:** definir "tiempo real" como "menos de N segundos por turno" y medirlo antes de la sustentacion con Qwen (DRV-01). No decir que se cumple si no se ha medido.
+### 1.4 Medio. Dos versiones distintas del mapa de impacto
 
-### 3.3 MEDIA - "Qwen local" en una app movil
-- **Pregunta probable:** "El modelo corre en el celular?"
-- **Que hacer:** aclarar que corre en el **servidor** (hoy, el computador de desarrollo con Ollama) y que en produccion necesitaria un servidor con GPU o el respaldo con Claude Sonnet. Si se usa Claude, los mensajes salen a un tercero (ver 5.3).
+`requerimientos/mapa_impacto.md` y `requerimientos/req.md` seguian con la version vieja: la IA
+como actor, 10 entregables viejos y sin Interlocutor ni Administrador. El Excel tenia la version
+nueva con 6 epicas, 25 historias y los actores Interlocutor y Administrador. Decidimos que el Excel
+es la fuente y regeneramos los `.md`. Tambien preparamos la explicacion de por que la IA dejo de ser
+actor: no es una persona que obtenga un beneficio, es parte del sistema.
 
-### 3.4 BAJA - El Customer Journey Map no coincide con la app
-- Etapa 2 dice "enlace de recuperacion" (la app usa un codigo de 6 digitos). Etapa 8 dice que "la app identifica automaticamente el idioma de la respuesta" (en la app se marca a mano "Otra persona"). Etapa 9 habla de "calificar la traduccion" (solo hay reportar). Ajusten el journey o expliquen la diferencia.
+## 2. Mapa de impacto e historias
 
----
+### 2.1 Alto. Los impactos no eran SMART
+
+El profesor insistio en que cada impacto es un objetivo SMART, y ninguno tenia medida ni plazo. El
+Why era el parrafo de la vision y no un objetivo medible. Le agregamos a cada impacto un indicador y
+un plazo, del estilo "que el 80 % de los mensajes de prueba con modismos se traduzcan con su
+equivalente cultural al terminar la liberacion 1", y un Why medible sobre cuantos usuarios de
+prueba logran sostener una conversacion completa con alguien que habla otro idioma.
+
+### 2.2 Medio. Impactos casi repetidos
+
+Las filas 5 ("comunicarse de inmediato sin repetir la configuracion de idioma en cada mensaje") y 6
+("conversar de forma fluida y continua sin reconfigurar los idiomas") decian practicamente lo mismo
+y apuntaban a la misma epica. Los diferenciamos: uno trata de empezar rapido y el otro de mantener
+el contexto de la charla.
+
+### 2.3 Medio. El impacto del Administrador estaba escrito como funcion
+
+La fila 12 ("gestionar la configuracion de la aplicacion a nivel de idiomas o regiones") era una
+actividad y no un beneficio, y todavia tenia la duda "esto lo hace un administrador?". Lo
+reescribimos como beneficio ("ampliar la oferta de idiomas y regiones con calidad confiable") y
+dejamos la duda para el profesor.
+
+### 2.4 Medio. Trazabilidad rota en una historia
+
+HU0023 "Consultar los idiomas disponibles" estaba en la epica de administracion, pero su "Para"
+era el impacto de la fila 5, que apuntaba a Gestion de conversaciones. El profesor ya nos habia dicho
+que un impacto puede ir a varios entregables, pero tiene que quedar escrito asi en el mapa; lo
+escribimos asi.
+
+### 2.5 Alto. El Interlocutor "no opera la aplicacion", pero si la operaba
+
+El impacto decia "sin necesidad de conocer ni operar la aplicacion", y en la app alguien toca "Otra
+persona" en el celular del usuario y escribe o dicta la respuesta. Cambiamos el impacto a "sin
+instalar la aplicacion ni crear cuenta", que si es cierto.
+
+### 2.6 Medio. "Cerrar sesion" antes de "Iniciar sesion"
+
+En la planificacion, HU0018 "Cerrar sesion" quedo en el sprint 2 como relleno, y "Iniciar sesion" y
+"Registrarme" en el sprint 3. Primero pensamos moverla al sprint 3, pero el profesor nos pidio
+priorizar por valor sin excepciones, asi que se quedo en el sprint 2.
+
+### 2.7 Medio. "Traducir mi mensaje" como historia
+
+El profesor primero dijo que "procesar mensaje" era un detalle interno (con la analogia del cajero)
+y despues nombro "traducir el mensaje" en el audio. Lo dejamos para confirmarlo en la reunion.
+
+## 3. Vision contra lo que hace la app
+
+### 3.1 Alto. "Detecta acentos", pero la voz llegaba como texto
+
+La vision decia que TalkLate interpreta jerga local, acentos y variaciones regionales, y habia un
+impacto de detectar el acento. En la app de ese momento el dictado lo hacia el navegador o el
+teclado y llegaba texto; la region de origen se adivinaba por palabras tipicas (parce, wey, che),
+no por el acento de la voz. Precisamos que hoy reconocemos la variante regional por el vocabulario
+y que la deteccion por audio es trabajo futuro.
+
+### 3.2 Medio. "Tiempo real"
+
+La traduccion es por turnos, no simultanea, y el catalogo de patrones dice que tiempo real "puede
+requerir streaming/WebSocket". Definimos "tiempo real" como un tiempo maximo por turno (3 s) y nos
+pusimos la tarea de medirlo. No lo afirmamos como cumplido sin medirlo.
+
+### 3.3 Medio. "Qwen local" en una app movil
+
+Si preguntaban si el modelo corre en el celular, la respuesta era que corre en el servidor (en ese
+momento el computador de desarrollo con Ollama) y que en produccion necesitaria un servidor con GPU
+o el respaldo con Claude Sonnet, y con Claude los mensajes salen a un tercero (ver 5.3). Despues
+Claude en Vertex paso a ser el motor principal (ADR-020) y Qwen quedo disponible detras del mismo
+puerto.
+
+### 3.4 Bajo. El Customer Journey Map no coincidia con la app
+
+La etapa 2 hablaba de un enlace de recuperacion (la app usa un codigo de 6 digitos), la etapa 8
+decia que la app identifica sola el idioma de la respuesta (se marca a mano "Otra persona") y la
+etapa 9 hablaba de calificar la traduccion (solo hay reportar). Ajustamos el journey.
 
 ## 4. Modelo de dominio contra la base de datos
 
-| Tema | Modelo (`modelo_datos.md`) | Codigo (`backend/src/db.js`) | Severidad |
+| Tema | Modelo (`modelo_datos.md`) | Codigo (`backend/src/db.js`) | Nivel |
 | --- | --- | --- | --- |
-| Region de un idioma | Lenguaje tiene una sola region | Un idioma puede tener varias regiones (`lenguaje_region`) | MEDIA (ADR-008) |
-| Reportes | Solo una responsabilidad de Lenguaje | Tabla `reporte` | MEDIA (Farid dijo que no es dominio: explicarlo como tabla de soporte) |
-| Usuario | No tiene contrasena ni rol | Tiene `password_hash` y `rol` | MEDIA: agregarlos al modelo |
-| Sesion y recuperacion | No existen | Tablas `sesion_revocada` y `recuperacion` | BAJA: tablas tecnicas |
-| MensajeDestino.mensajeOriginal | Tipo "Texto" | Referencia a MensajeOriginal | BAJA: corregir el modelo |
-| Conversacion-RN-2 | Origen se detecta con el primer mensaje **de audio** | Se detecta con el primero, de texto o voz | BAJA: actualizar la regla |
-| Canal | "Se establece por defecto para el resto de la conversacion" | Cada mensaje elige su canal | BAJA |
-| Entonaciones | Ejemplos: Formal, Informal, Tecnico | Neutral, Amigable, Alegre, Preocupado, Enojado, Formal | BAJA |
+| Region de un idioma | Un lenguaje tiene una sola region | Un idioma puede tener varias regiones (`lenguaje_region`) | Medio (ADR-008) |
+| Reportes | Solo una responsabilidad de Lenguaje | Tabla `reporte` | Medio: el profesor dijo que no es dominio; la explicamos como tabla de soporte |
+| Usuario | Sin contrasena ni rol | Tiene `password_hash` y `rol` | Medio: agregarlos al modelo |
+| Sesion y recuperacion | No existen | Tablas `sesion_revocada` y `recuperacion` | Bajo: tablas tecnicas |
+| MensajeDestino.mensajeOriginal | Tipo "Texto" | Referencia a MensajeOriginal | Bajo: corregir el modelo |
+| Conversacion-RN-2 | El origen se detecta con el primer mensaje de audio | Se detecta con el primero, de texto o voz | Bajo: actualizar la regla |
+| Canal | Se fija para toda la conversacion | Cada mensaje elige su canal | Bajo |
+| Entonaciones | Formal, Informal, Tecnico | Neutral, Amigable, Alegre, Preocupado, Enojado, Formal | Bajo |
 
-**Que hacer:** que Julian revise el MER contra `db.js` y que el modelo de dominio y la base digan lo mismo. Los nombres de tablas tambien chocan con la regla de idioma (punto 6.1).
-
----
+Julian quedo de revisar el MER contra `db.js` para que el modelo de dominio y la base dijeran lo
+mismo. Los nombres de las tablas ademas chocaban con la regla de idioma (punto 6.1).
 
 ## 5. Seguridad y datos personales (`convenciones/seguridad.md`)
 
-### 5.1 ALTA - Falta la matriz de sensibilidad de datos
-La convencion la exige (`requerimientos/matriz_sensibilidad_datos.md`) y no existe. Los mensajes son datos personales.
+5.1, alto: faltaba la matriz de sensibilidad de datos que exige la convencion
+(`requerimientos/matriz_sensibilidad_datos.md`), y los mensajes son datos personales.
 
-### 5.2 ALTA - Ley 1581 de 2012 (Colombia)
-- No hay aceptacion de **tratamiento de datos** al registrarse.
-- No hay forma de **eliminar la cuenta** (derecho al olvido); solo se borran conversaciones.
-- Los mensajes no estan **cifrados en reposo** (la convencion lo recomienda para PII).
-- **Que hacer:** agregar el consentimiento en el registro y una HU de eliminar cuenta, o declararlos como pendientes con su riesgo.
+5.2, alto, por la Ley 1581 de 2012: no habia aceptacion del tratamiento de datos al registrarse, no
+se podia eliminar la cuenta (solo las conversaciones) y los mensajes no estaban cifrados en reposo.
+Agregamos el consentimiento en el registro y la historia de eliminar la cuenta.
 
-### 5.3 MEDIA - Transferencia a un tercero
-Si se usa el respaldo con Claude, el contenido de los mensajes sale a un proveedor externo. Debe decirse en el consentimiento. Con Qwen local no pasa.
+5.3, medio: con el respaldo de Claude el contenido de los mensajes sale a un proveedor externo, y
+eso tiene que estar en el consentimiento.
 
-### 5.4 MEDIA - Cosas de la convencion que el codigo no cumple
-- **Logs:** el backend imprime el correo y el codigo de recuperacion en consola, y los logs no son JSON. La regla dice "nunca loguear datos personales" y "logs estructurados".
-- **CORS:** abierto a cualquier origen; la regla pide origenes explicitos.
-- **Rate limiting:** solo en el login; la regla lo pide sobre todo en los endpoints de traduccion.
-- **Recuperar contrasena** dice "No encontramos una cuenta asociada a este correo": permite saber que correos estan registrados (lo pide la regla Usuario-RN-6, pero es un riesgo conocido; mencionarlo).
-- **JWT:** un solo token de 7 dias; la convencion pide token corto y token de refresco.
-- **SQL:** la regla dice "ORM, nunca SQL concatenado". El codigo usa consultas parametrizadas (no concatena, no hay inyeccion), pero no usa ORM. Ajusten la regla o el codigo.
-
----
+5.4, medio: varias cosas de la convencion no se cumplian. El backend imprimia el correo y el codigo
+de recuperacion en consola y los logs no eran JSON. CORS estaba abierto a cualquier origen. El
+limite de uso solo existia en el login y la regla lo pide sobre todo en traduccion. El mensaje "No
+encontramos una cuenta asociada a este correo" deja saber que correos estan registrados (lo pide la
+regla Usuario-RN-6, pero es un riesgo conocido). Habia un solo JWT de 7 dias y la convencion pide
+uno corto con token de refresco. Y la regla dice "ORM, nunca SQL concatenado": el codigo usaba
+consultas parametrizadas, sin inyeccion, pero sin ORM, asi que habia que ajustar la regla o el
+codigo.
 
 ## 6. Convenciones de codigo y API
 
-### 6.1 MEDIA - Idioma del codigo
-La regla transversal 1 dice: **identificadores en ingles** (variables, funciones, tablas). El codigo usa nombres en espanol (`traducir`, `conversacion`, `mensaje_original`). Decidan: cambiar la convencion (justificando que el dominio esta en espanol) o renombrar.
+6.1, medio: la regla transversal 1 pide identificadores en ingles y el codigo usa espanol
+(`traducir`, `conversacion`, `mensaje_original`). Decidimos cambiar la convencion porque el dominio
+esta en espanol (ADR-009).
 
-### 6.2 MEDIA - La API no sigue `convenciones/api-rest.md`
-| Convencion | Codigo |
+6.2, medio: la API no seguia `convenciones/api-rest.md`.
+
+| Convencion | Codigo en ese momento |
 | --- | --- |
 | Rutas con version `/api/v1/` | `/api/` sin version |
 | Error con `statusCode`, `error`, `message`, `timestamp`, `path` | Solo `{ "error": "..." }` |
 | `201` con cabecera `Location` | `201` sin `Location` |
-| `DELETE` responde `204` | Responde `200` con mensaje |
-| `422` para reglas de negocio (ej. par de idiomas no soportado) | Usa `400` |
+| `DELETE` responde `204` | Respondia `200` con mensaje |
+| `422` para reglas de negocio (por ejemplo, par de idiomas no soportado) | Usaba `400` |
 | Listas con paginacion (`data`, `pagination`) | Listas sin paginacion |
 | `GET /health` | `GET /api/salud` |
-| Documentacion OpenAPI (Swagger) | No existe |
+| Documentacion OpenAPI | No existia |
 
-### 6.3 MEDIA - Pruebas
-La regla pide **80 % de cobertura** en logica de negocio y pruebas en todo PR. Hay 19 pruebas en el backend sin medicion de cobertura, y ninguna en el frontend.
+6.3, medio: la regla pide 80 % de cobertura en la logica de negocio y pruebas en todo PR. Habia 19
+pruebas en el backend sin medir cobertura y ninguna en el frontend.
 
-### 6.4 BAJA - Otros
-- Falta `.editorconfig` y `.gitattributes` (regla 3).
-- `seguimiento/estado_artefactos.csv` esta en UTF-8 **con** BOM (la regla 2 dice sin BOM; el BOM se puso para que Excel muestre bien las tildes).
-- No hay diagramas C4 (la convencion de diagramas los recomienda para F4). Pueden hacerlos con Archify.
-
----
+6.4, bajo: faltaban `.editorconfig` y `.gitattributes`; `seguimiento/estado_artefactos.csv` estaba
+en UTF-8 con BOM (lo pusimos para que Excel mostrara bien las tildes, pero la regla 2 dice sin BOM),
+y no habia diagramas C4.
 
 ## 7. Arquitectura y ADR
 
-### 7.1 MEDIA - Alternativas que no se evaluaron
-Farid lo dijo: "muestreme cuales evaluaron". Los ADR listan alternativas razonables, pero el equipo no las evaluo. Antes de la sustentacion, que cada uno sepa por que se descarto cada alternativa, o que se quite la que no se considero.
+7.1, medio: el profesor nos dijo "muestreme cuales evaluaron". Los ADR listaban alternativas
+razonables que no habiamos evaluado de verdad. Nos propusimos saber por que se descarto cada una, o
+quitar la que no consideramos.
 
-### 7.2 BAJA - Los ADR no nombran los patrones del catalogo
-`convenciones/patrones-arquitectonicos.md` recomienda **Request-Reply + JWT** para el MVP y **Circuit Breaker + Retry** para el motor de IA, con "traduccion literal como degradacion aceptable". Eso es casi exactamente lo que se hizo: la cadena Qwen, Claude y reglas, y saltar un motor un minuto cuando falla. Citarlo en ADR-002, ADR-004 y ADR-006 da mucha coherencia.
+7.2, bajo: `convenciones/patrones-arquitectonicos.md` recomienda Request-Reply con JWT para el MVP y
+Circuit Breaker con Retry para el motor de IA, con la traduccion literal como degradacion aceptable.
+Eso es casi lo que hicimos (la cadena de motores y saltar un motor un minuto cuando falla), asi que
+lo citamos en ADR-002, ADR-004 y ADR-006.
 
-### 7.3 MEDIA - Drivers sin medir
-Los umbrales de `drivers.md` (3 segundos, glosario de prueba) no se han medido. No presentarlos como cumplidos.
-
----
+7.3, medio: los umbrales de `drivers.md` (3 segundos, glosario de prueba) no estaban medidos y no
+los presentamos como cumplidos.
 
 ## 8. Planificacion
 
-- **BAJA:** las tallas se estiman "para una persona", la capacidad usa 2 personas. Esta bien, pero diganlo asi si lo preguntan.
-- **MEDIA (resuelto: ahora son 3 sprints de un mes):** el plan era de 3 semanas y el codigo base ya existe; expliquen que los sprints son para terminar, probar en celular, cumplir las convenciones de los puntos 5 y 6 y documentar, o rehagan las horas con lo que realmente falta.
-- **BAJA:** el catalogo inicial incluye Frances y Portugues (inactivos). La vision habla de foco inicial en espanol e ingles: coherente, pero diganlo.
+Las tallas se estiman para una persona y la capacidad usa 2 personas; esta bien, solo hay que
+decirlo asi. El plan original era de 3 semanas con el codigo base ya hecho; lo cambiamos a 3
+sprints de un mes, dedicados a terminar, probar en el celular, cumplir las convenciones de los
+puntos 5 y 6 y documentar. El catalogo inicial incluia frances y portugues inactivos, coherente con
+el foco en espanol e ingles de la vision.
 
----
+## Lo que hicimos primero
 
-## Que corregir primero (antes de la reunion con Farid)
-
-1. Acta de la reunion presencial en `seguimiento/records/` (respalda "empezar a construir").
-2. Actualizar `.softverse/estado_fases.json`, `AGENTS.md`, `convenciones/README.md`, `componentes/especificacion_vistas_ui.md`, `requerimientos/mapa_impacto.md` y `req.md` para que no digan "stack por decidir".
-3. Impactos SMART y Why medible (2.1), y arreglar 2.2, 2.3, 2.4, 2.5 y 2.6.
-4. Matriz de sensibilidad de datos y consentimiento de datos (5.1 y 5.2).
-5. Desde el sprint 1: issues, ramas feature, PR y commits convencionales (1.1).
-6. Decidir y declarar el uso de IA en el Marco metodologico (1.2).
+Antes de la reunion con el profesor nos concentramos en seis cosas: el acta de la reunion
+presencial en `seguimiento/records/`; quitar el "stack por decidir" de `.softverse/estado_fases.json`,
+`AGENTS.md`, `convenciones/README.md`, `componentes/especificacion_vistas_ui.md`,
+`requerimientos/mapa_impacto.md` y `req.md`; los impactos SMART y los puntos 2.2 a 2.6; la matriz
+de sensibilidad y el consentimiento; trabajar con issues, ramas, PR y commits convencionales desde
+el sprint 1, y declarar el uso de IA en el marco metodologico.
