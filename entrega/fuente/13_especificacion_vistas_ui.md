@@ -2,11 +2,15 @@
 
 **Fase 4/5 - Diagramas C4 y especificacion de componentes UI**
 
-**Version:** 1.0 (29/10/2026). Template de UI: **Luna** (`componentes/template/native-luna`). Cada etapa del Customer Journey Map esta mapeada a pantallas y componentes de `frontend/`. Diagramas C4 en `09_diagramas_c4.md`.
+**Version:** 1.0 (29/10/2026). Template de UI: **Luna** (`componentes/template/native-luna`). Diagramas C4 en `09_diagramas_c4.md`.
+
+Este documento une dos cosas que hicimos en momentos distintos. El Customer Journey Map lo armamos en la etapa de analisis, en el modelo de dominio enriquecido, imaginando como iba a vivir una persona la app de principio a fin. Las pantallas llegaron despues, cuando el 14/10 subimos el template Luna (un chatbot hecho en Expo que compramos para no disenar la interfaz desde cero, ADR-007) y lo fuimos adaptando a TalkLate. Aqui ponemos cada etapa del journey al lado de la pantalla y los componentes de `frontend/` que la resuelven, y al final contamos en que nos apartamos del diseno original y por que.
 
 ---
 
 ## Customer Journey Map
+
+La tabla es la del modelo de dominio, sin cambios de fondo. Algunas columnas, como las oportunidades de mejora, son ideas que tuvimos en ese momento y no todas se construyeron (las redes sociales, por ejemplo, quedaron para despues).
 
 | Etapa | Objetivo del usuario | Acciones del usuario | Puntos de contacto / Interfaz | Funcionalidades clave | Emociones / Experiencia | Oportunidades de mejora |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -24,6 +28,8 @@
 
 ## Etapas del Customer Journey Map en la app
 
+Las rutas son las de `frontend/app`. Los componentes como Button, Input, Chip o Header vienen del template Luna; los de `components/talklate/` (ChatView, MessageBubble, TranslatorInput, BurbujaVoz, entre otros) los escribimos nosotros.
+
 | Etapa | Pantalla (`frontend/app/...`) | Componentes | HU |
 | --- | --- | --- | --- |
 | 1. Registro | `screens/welcome`, `screens/signup`, `screens/politica-datos` | Button, Input, casilla de consentimiento | HU0015 |
@@ -39,6 +45,8 @@
 | Administracion | `screens/admin-idiomas` | Switch, Input, Selector | HU0024, HU0025 |
 
 ## Diferencias con el diseno original (decididas al construir)
+
+Al construir nos dimos cuenta de que varias cosas del journey no funcionaban igual en un celular real, y las cambiamos:
 
 - Etapa 2: codigo de 6 digitos en vez de enlace (no requiere abrir el correo en el mismo celular).
 - Etapa 8: la respuesta de la otra persona se marca con "Otra persona" en vez de detectarse sola, para no confundir quien habla.

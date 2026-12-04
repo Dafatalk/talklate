@@ -1,14 +1,22 @@
 # Revision critica de la arquitectura - analisis de recomendaciones
 
 **Fecha:** 23 de octubre de 2026.
-**Origen:** revision critica hecha con IA en la sesion de Julian del 22/10/2026 (resumen de criterio y cuatro frentes, ver `seguimiento/bitacora.md`). Este documento analiza cada recomendacion contra el codigo real y deja una propuesta. Las decisiones finales son del equipo y, donde se indica, del mentor.
+
+El 22/10, en una sesion de trabajo de Julian, le pedimos a un asistente de IA (Claude Code) una revision critica de la arquitectura que teniamos. Salieron cuatro frentes y varias recomendaciones (el resumen esta en `seguimiento/bitacora.md`). No queriamos aplicarlas a ciegas, asi que al dia siguiente revisamos cada una contra el codigo y dejamos aqui que pensabamos nosotros y que ibamos a hacer. Las decisiones las tomamos nosotros y, donde se indica, con el mentor.
+
+Este documento es una foto del 23/10 y lo dejamos asi a proposito, porque muestra como razonabamos en ese momento. Despues cambiaron varias cosas que conviene tener presentes al leerlo:
+
+- El motor de traduccion principal ya no es Qwen sino Claude Sonnet en Google Vertex AI (ADR-020, 12/11). Qwen sigue disponible detras del mismo puerto. Por eso la medicion pendiente ya no es "con Qwen" sino con el motor de produccion, y todavia no la hemos hecho de manera formal.
+- La region de ingles paso de Miami a New York el 05/11.
+- Claude en Vertex quedo con un tiempo limite de 30 s y sin reintentos del SDK. El tiempo de espera de Qwen sigue en 60 s por defecto (`QWEN_TIMEOUT_MS`).
+- La gestion de claves (punto 4) y las metricas (punto 7) siguen pendientes. El despliegue lo vamos a hacer en Google Cloud (GCP), donde ya corre Vertex.
 
 ## Resumen
 
 | Decision | Veredicto de la revision | Analisis del equipo | Estado |
 | --- | --- | --- | --- |
 | Monolito modular | Mantener | De acuerdo. Ahora es hexagonal (ADR-013) y responde "y si crece" sin partir el sistema | Hecho |
-| Circuit Breaker (Qwen -> Claude -> reglas) | Mantener | De acuerdo, pero el tiempo de espera de Qwen (60 s) rompe DRV-01 la primera vez que falla | Ajustar el tiempo de espera |
+| Circuit Breaker (Qwen, luego Claude, luego reglas) | Mantener | De acuerdo, pero el tiempo de espera de Qwen (60 s) rompe DRV-01 la primera vez que falla | Ajustar el tiempo de espera |
 | Repository | Mantener | De acuerdo. Ahora es un puerto formal con dos adaptadores | Hecho |
 | Cifrado + JWT | Mantener, definir gestion de claves | De acuerdo. La clave no esta junto a los datos, pero falta politica de custodia, rotacion y fuerza de la clave | Proponer politica y rotacion |
 | SurrealDB | Reconsiderar PostgreSQL | El equipo decidio mantener SurrealDB: enlaces nativos para una cadena de relaciones, reglas del dominio en el esquema, multimodelo para lo que viene y gestionada en la nube | **Decidido: se mantiene SurrealDB** |
@@ -21,7 +29,7 @@
 
 - **Analisis:** correcto para dos personas y traduccion por turno: sin saltos de red (ayuda a DRV-01), una sola base de codigo y pruebas simples (DRV-08). Los microservicios pierden en los tres.
 - **Que se hizo:** la recomendacion de la revision ("haz que la modularidad sea arquitectura hexagonal explicita") quedo implementada el 23/10/2026: dominio, casos de uso, puertos, adaptadores y composicion. Ver ADR-013 y `componentes.md`.
-- **Para la sustentacion:** "No lo partimos en servicios; lo separamos por dentro. Cambiar la base o un motor es escribir un adaptador, sin tocar las reglas."
+- **Como lo explicamos:** no lo partimos en servicios; lo separamos por dentro. Cambiar la base o un motor es escribir un adaptador, sin tocar las reglas.
 
 ## 2. Circuit Breaker - mantener, con un ajuste
 
@@ -64,14 +72,14 @@ El analisis que se hizo antes de decidir:
   - El equipo invirtio en el esquema en ingles (PR #30).
   - El cambio genera trabajo de nuevo.
 - **Costo del cambio con la arquitectura hexagonal:** un adaptador `adaptadores/persistencia/postgres/` que cumpla el puerto `Repositorio`, mas el esquema SQL. El adaptador SQLite ya tiene casi todo el SQL. Talla L (unas 24 h de un mes de sprint). Los casos de uso y las pruebas de la API no cambian: deben pasar igual contra PostgreSQL.
-- **Recomendacion:** llevarlo a la reunion con Farid como parte de la validacion de ADR-012. Si el mentor no queda conforme con la justificacion de SurrealDB, pasar a PostgreSQL como un ADR nuevo (ADR-014) que reemplace a ADR-012. No migrar antes de esa conversacion.
+- **Recomendacion:** llevarlo a la reunion con Farid como parte de la validacion de ADR-012. Si el mentor no queda conforme con la justificacion de SurrealDB, pasar a PostgreSQL como un ADR nuevo (en ese momento seria el ADR-014, numero que despues usamos para Whisper) que reemplace a ADR-012. No migrar antes de esa conversacion.
 
 ## 6. Medicion real con Qwen - agregar ya (prioridad 1)
 
 - **Por que es lo mas urgente:** DRV-01 (tiempo) y DRV-02 (modismos) son la validacion de la tesis, y hoy solo hay una medicion con el motor de reglas.
 - **Hallazgos en el script actual (`npm run medir`):**
   1. Los 15 casos del glosario estan dentro del diccionario del motor de reglas, por eso da 14 de 15: **esa linea base no es evidencia**, porque mide sobre los mismos datos con que se armo el motor.
-  2. Usa regiones que ya no estan en el catalogo (California y Ciudad de Mexico); el alcance es Antioquia y Miami.
+  2. Usa regiones que ya no estan en el catalogo (California y Ciudad de Mexico); el alcance en ese momento era Antioquia y Miami (hoy Antioquia y New York).
   3. Una sola pasada de 15 casos: el p95 de 15 datos es practicamente el maximo.
 - **Propuesta (talla M):**
   - Un glosario de prueba nuevo, separado (held-out): unos 40 modismos que no esten en el diccionario de reglas ni en el prompt, solo Espanol de Colombia e Ingles de Estados Unidos (Miami), con criterio de "cultural" y "literal" escrito antes de medir.

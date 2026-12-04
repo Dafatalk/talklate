@@ -1,6 +1,8 @@
 # Medicion de traduccion (DRV-01 y DRV-02)
 
-> Medicion con el **motor de reglas** (sin Qwen ni Claude), solo como linea base: ese motor se construyo con estos modismos. Repetir con Qwen: `cd backend && npm run medir -- ../arquitectura/medicion_traduccion.md`.
+Este archivo lo genera el script `npm run medir` y lo dejamos como esta porque es la unica medicion registrada que tenemos. Hay que leerlo con cuidado: la corrida es del 14/10, el dia de la prueba de concepto, y uso solo el **motor de reglas** (sin Qwen ni Claude). Ese motor se construyo con estos mismos modismos, asi que el 14 de 15 no prueba que TalkLate adapte bien la cultura; solo prueba que el script funciona. Tambien se nota en la tabla que varias frases quedan a medio traducir ("I'm fed up of tanto work") y que algunas regiones de ejemplo (Mexico) ya no estan en el alcance.
+
+Despues de eso el motor principal paso a ser Claude Sonnet en Google Vertex AI (ADR-020). Con ese motor hemos medido tiempos a mano varias veces, pero no hay una corrida formal guardada aqui. Para repetirla: `cd backend && npm run medir -- ../arquitectura/medicion_traduccion.md`.
 
 Fecha: 2026-10-14T20:47:15.650Z · Cadena de motores: local
 

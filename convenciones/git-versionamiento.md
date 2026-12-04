@@ -1,145 +1,110 @@
-# Convenciones — Git / GitHub / Versionamiento
+# Convenciones - Git, GitHub y versionamiento
 
-**Fase 0 · Línea Base Institucional (SoftVerse)**
+**Fase 0 - Linea base (SoftVerse)**
 
----
+Este manual lo heredamos del catalogo de SoftVerse y es el que mas nos ha cambiado la forma de trabajar. Al principio
+subiamos todo directo a `develop`; desde el issue #1 trabajamos con issue, rama y pull request, y el otro integrante
+revisa antes de integrar. Lo que sigue es la regla. Al final dejamos una seccion con lo que hacemos en la practica,
+incluidas las partes en que no la seguimos al pie de la letra, para que nadie se lleve una sorpresa al revisar el
+historial.
 
-## Aplica a
+## 1. Ramas
 
-Todo el equipo de desarrollo, todos los repositorios del proyecto TalkLate.
+Usamos una version simplificada de GitFlow:
 
----
+| Rama | Para que |
+| --- | --- |
+| `main` | Version estable; aqui quedan las liberaciones con su etiqueta |
+| `develop` | Integracion del trabajo de cada sprint |
+| `feature/{issue}-{descripcion}` | Una funcionalidad, ligada a su issue |
+| `fix/{issue}-{descripcion}` | Correccion de un error |
+| `release/{version}` | Preparacion de una liberacion (no la hemos necesitado todavia) |
+| `hotfix/{issue}-{descripcion}` | Correccion urgente sobre `main` (no la hemos necesitado todavia) |
 
-## 1. Estrategia de Branching
+`{issue}` es el numero del issue de GitHub, por ejemplo `feature/46-voz-elevenlabs`. Asi se puede seguir el camino
+completo: issue, rama, commits, pull request y cierre del issue.
 
-GitFlow simplificado:
+## 2. Commits convencionales
 
-```
-main ──────────────────────────────────────────────────────────────►
-  │                         │                            │
-  └── release/1.0.0 ───────┘                            │
-  │                                                      │
-  └── develop ──────────────────────────────────────────►│
-       │              │              │                   │
-       └── feature/   └── fix/       └── feature/        │
-           42-login       55-iva         63-guias         │
-```
+Formato: `{tipo}({alcance}): {descripcion} (#{issue})`
 
-| Branch | Propósito | Deploy |
-| --- | --- | --- |
-| `main` | Producción estable | prod |
-| `develop` | Integración de features | dev |
-| `release/{version}` | Preparación de release | staging |
-| `feature/{issue}-{descripcion}` | Desarrollo de feature | N/A |
-| `fix/{issue}-{descripcion}` | Corrección de bug | N/A |
-| `hotfix/{issue}-{descripcion}` | Fix urgente en producción | prod |
-
-> **`{issue}`** es el número del issue de GitHub (ej: `feature/42-traductor-mensajes`).
-> Esto establece trazabilidad directa: **Issue → Branch → Commits → PR → Cierre automático**.
-
-## 2. Commits Convencionales
-
-Formato: `{tipo}({scope}): {descripción} (#{issue})`
-
-La referencia `(#{issue})` al final del mensaje es **obligatoria** cuando el commit resuelve o avanza un issue del backlog. GitHub crea automáticamente un enlace bidireccional entre el commit y el issue.
+La referencia `(#{issue})` va al final cuando el commit resuelve o avanza un issue. GitHub enlaza el commit con el
+issue en los dos sentidos.
 
 | Tipo | Uso |
 | --- | --- |
 | `feat` | Nueva funcionalidad |
-| `fix` | Corrección de bug |
-| `docs` | Documentación |
-| `style` | Formato (no cambia lógica) |
-| `refactor` | Refactorización |
-| `test` | Agregar o modificar tests |
-| `chore` | Tareas de mantenimiento |
-| `ci` | Cambios en CI/CD |
+| `fix` | Correccion de un error |
+| `docs` | Documentacion |
+| `style` | Formato (no cambia logica) |
+| `refactor` | Reorganizar codigo sin cambiar lo que hace |
+| `test` | Agregar o cambiar pruebas |
+| `chore` | Mantenimiento (dependencias, scripts) |
+| `ci` | Cambios en el CI |
 | `perf` | Mejora de rendimiento |
 
-Ejemplos:
+Ejemplos reales del historial:
 ```
-feat(traductor): agregar endpoint de traducción en tiempo real (#12)
-fix(conversacion): corregir detección automática de idioma origen (#18)
-docs(arquitectura): actualizar modelo de dominio con combinaciones únicas (#20)
+feat(voz): burbuja animada con Whisper y entonacion, y mapa de impacto por valor (#36)
+refactor(backend): arquitectura hexagonal (puertos y adaptadores) y analisis de la revision critica (#34)
+chore(dev): agregar run-talklate.sh para arranque local (#41)
 ```
 
-### Keywords de cierre automático
+### Palabras que cierran el issue
 
-Al incluir estas keywords en un commit o en la descripción de un PR, GitHub **cierra automáticamente** el issue al hacer merge a la branch por defecto:
+Si la descripcion del pull request incluye una de estas palabras, GitHub cierra el issue al integrar en la rama por
+defecto:
 
-| Keyword | Ejemplo |
+| Palabra | Ejemplo |
 | --- | --- |
 | `Fixes #N` | `Fixes #42` |
 | `Closes #N` | `Closes #42` |
 | `Resolves #N` | `Resolves #42` |
 
-Se pueden referenciar múltiples issues: `Closes #42, Closes #43`.
+Se pueden poner varios: `Closes #42, Closes #43`. Usamos `Closes #N` en los pull request de funcionalidades y
+`Fixes #N` en los de errores. Si el trabajo es parcial y el issue no se debe cerrar, solo `#N`.
 
-> **Recomendación:** Usar `Fixes #N` en commits de bugs y `Closes #N` en PRs de features.
-> Si el issue no se debe cerrar aún (trabajo parcial), usar solo `#N` sin keyword.
+## 3. Pull requests
 
-## 3. Pull Requests
+Cada pull request explica que hace y por que, dice que issue cierra (`Closes #N`), que requisitos toca (`REQ-XXX-NNN`)
+y en que fase estamos. Antes de pedir revision revisamos que:
 
-### Template de PR
+- las pruebas pasen y, si el cambio agrega comportamiento, traiga sus pruebas;
+- la documentacion afectada este al dia (incluida la copia en `entrega/fuente/` si el documento tiene una);
+- no haya secretos en el codigo;
+- el issue este enlazado.
 
-```markdown
-## Descripción
-{Qué hace este PR y por qué}
+### Reglas para integrar
 
-## Issues que cierra este PR
-Closes #{N}
+- El otro integrante revisa antes de integrar a `develop`.
+- El CI tiene que estar en verde: backend (SQLite), backend contra SurrealDB, frontend, prueba web con Playwright y
+  Trivy.
+- Todo pull request referencia al menos un issue.
 
-## Tipo de cambio
-- [ ] Feature
-- [ ] Bug fix
-- [ ] Refactor
-- [ ] Docs
-- [ ] Infra / CI
-
-## Checklist
-- [ ] Tests escritos y pasando
-- [ ] Documentación actualizada
-- [ ] Sin secretos en el código
-- [ ] Convenciones SoftVerse respetadas
-- [ ] Issue(s) vinculado(s) con `Closes #N`
-- [ ] Revisado por al menos 1 persona
-
-## Requerimientos relacionados
-REQ-XXX-NNN
-
-## Fase F relacionada
-FX
-```
-
-### Reglas de merge
-
-- Mínimo 1 aprobación para merge a `develop`.
-- Mínimo 2 aprobaciones para merge a `main` (o revisión cruzada entre los integrantes del equipo si el equipo es pequeño).
-- CI debe pasar (build + tests + lint), cuando exista pipeline configurado.
-- Squash merge para features, merge commit para releases.
-- Todo PR **debe** referenciar al menos un issue del backlog.
-
-## 4. Versionamiento Semántico (SemVer)
+## 4. Versiones (SemVer)
 
 ```
 MAJOR.MINOR.PATCH
 ```
 
-| Incremento | Cuándo |
+| Sube | Cuando |
 | --- | --- |
-| MAJOR | Breaking changes |
-| MINOR | Nueva funcionalidad retrocompatible |
-| PATCH | Corrección de bug |
+| MAJOR | Cambios que rompen compatibilidad |
+| MINOR | Funcionalidad nueva compatible |
+| PATCH | Correccion de un error |
 
-## 5. Tags y Releases
+## 5. Etiquetas y liberaciones
+
+Al cerrar una liberacion se integra a `main` y se etiqueta, por ejemplo:
 
 ```bash
-git tag -a v1.2.0 -m "Release 1.2.0: agregar módulo de traductor de mensajes"
-git push origin v1.2.0
+git tag -a v1.0.0-rc1 -m "Entrega de noviembre de 2026"
+git push origin v1.0.0-rc1
 ```
 
-## 6. Gitignore
+## 6. Que no se sube
 
-Archivos que NUNCA deben estar en el repositorio:
+Lo que esta en `.gitignore` no se sube nunca. Lo principal:
 
 ```gitignore
 # Secretos
@@ -148,65 +113,54 @@ Archivos que NUNCA deben estar en el repositorio:
 *.key
 credentials.json
 
-# Build
+# Build y dependencias
 dist/
 build/
 node_modules/
-*.jar
 
-# IDE
+# Datos locales de SurrealDB y SQLite
+.surrealdb/
+*.db
+backend/data/
+
+# IDE, sistema operativo y logs
 .idea/
 .vscode/settings.json
-*.iml
-
-# OS
 .DS_Store
-Thumbs.db
-
-# Logs
 *.log
 ```
 
-## 7. Protección de Branches
+Tambien ignora el entorno virtual de `softverse-mcp/`, las skills de agentes instaladas localmente (`.agents/`,
+`.claude/skills/`) y los reportes de Playwright y Trivy.
 
-| Branch | Protecciones |
-| --- | --- |
-| `main` | PR obligatorio, revisión cruzada, CI pasando (si existe), no force push |
-| `develop` | PR obligatorio, revisión cruzada |
-| `release/*` | PR obligatorio, revisión cruzada, CI pasando (si existe) |
+## 7. Flujo de trabajo, issue primero
 
-## 8. Flujo de Trabajo Issue-First
+Desde F6 todo desarrollo empieza y termina en un issue de GitHub:
 
-Durante las fases de implementación (F6 a F10), todo desarrollo **comienza y termina** en un issue de GitHub. Este flujo garantiza trazabilidad completa desde la planificación hasta producción.
+1. **Revisar el backlog:** los issues abiertos del sprint actual. Cada historia de usuario (HU0001 a HU0026) es un
+   issue.
+2. **Escoger el issue** por prioridad.
+3. **Crear la rama:** `git checkout -b feature/{issue}-{descripcion-corta} develop`
+4. **Desarrollar** con commits que referencian el issue: `feat(alcance): descripcion (#N)`
+5. **Abrir el pull request** hacia `develop` con `Closes #N` en la descripcion.
+6. **Revision** del otro integrante y CI en verde.
+7. **Integrar.** GitHub cierra el issue.
+8. **Anotar en `seguimiento/bitacora.md`** que se hizo, que se decidio y que quedo pendiente.
 
-```
-┌─────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  1. PLANEAR │───►│  2. BRANCH   │───►│  3. CÓDIGO   │───►│  4. PR       │
-│  Revisar    │    │  feature/    │    │  Commits con │    │  Closes #N   │
-│  issues     │    │  {N}-{desc}  │    │  refs (#N)   │    │  + Review    │
-│  pendientes │    │  desde       │    │              │    │              │
-│             │    │  develop     │    │              │    │              │
-└─────────────┘    └──────────────┘    └──────────────┘    └──────┬───────┘
-                                                                  │
-┌─────────────┐    ┌──────────────┐    ┌──────────────┐          │
-│  7. PRÓXIMO │◄───│  6. CERRADO  │◄───│  5. MERGE    │◄─────────┘
-│  issue      │    │  Issue auto- │    │  Squash a    │
-│             │    │  cerrado por │    │  develop     │
-│             │    │  GitHub      │    │              │
-└─────────────┘    └──────────────┘    └──────────────┘
-```
+## 8. Lo que hacemos en la practica
 
-### Paso a paso
+Revisando el historial de git, estas son las diferencias entre la regla y lo que de verdad pasa:
 
-1. **Revisar backlog** — Consultar issues abiertos del hito actual.
-2. **Seleccionar issue** — Elegir el siguiente issue por prioridad.
-3. **Crear branch** — `git checkout -b feature/{issue}-{descripcion-corta} develop`
-4. **Desarrollar** — Commits frecuentes referenciando el issue: `feat(scope): descripcion (#N)`
-5. **Pull Request** — Crear PR hacia `develop` con `Closes #N` en la descripción.
-6. **Code Review** — Mínimo 1 aprobación.
-7. **Merge** — Squash merge; GitHub cierra automáticamente el issue.
-8. **Repetir** — Siguiente issue del backlog.
-
----
-
-*Convención de la Fase 0 (Línea Base Institucional) de SoftVerse.*
+- **Antes del issue #1** (el descubrimiento y la prueba de concepto del 14/10) subimos directo a `develop`, sin issue
+  ni pull request. Lo reconocemos tambien en `seguimiento/marco_metodologico.md`.
+- **No todas las ramas son `feature/`.** Para juntar trabajo de los dos antes de integrarlo usamos ramas
+  `integracion/...` (por ejemplo `integracion/vertex-sonnet`, PR #54), para documentacion ramas `docs/...`, y las
+  sesiones de Claude Code crean ramas `claude/...`.
+- **Squash y merge commit.** La mayoria de los pull request hasta el #41 se integraron con squash (por eso el commit
+  termina en `(#N)`); otros, como el #47, #49, #51, #52 y #54, con merge commit. No hemos fijado uno solo.
+- **No todos los commits llevan `(#N)`.** Los commits dentro de una rama muchas veces no referencian el issue; la
+  referencia queda en el pull request.
+- **No hemos usado ramas `release/` ni `hotfix/`.** La entrega de noviembre se integro a `main` y quedo con la
+  etiqueta `v1.0.0-rc1`.
+- **No hay una plantilla de pull request en el repositorio** (`.github/` solo tiene los workflows); la lista de la
+  seccion 3 la seguimos a mano.

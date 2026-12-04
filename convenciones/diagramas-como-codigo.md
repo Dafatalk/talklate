@@ -1,39 +1,52 @@
-# Diagramas de arquitectura como código
+# Diagramas de arquitectura como codigo
 
-**Fase 0 — Convención transversal · SoftVerse**
+**Fase 0 - Convencion transversal (SoftVerse)**
 
----
+La idea de esta convencion es que los diagramas vivan en el repositorio y se puedan editar y versionar como el
+codigo, en vez de quedar como imagenes sueltas que nadie actualiza. La convencion original solo hablaba de draw.io y
+sugeria evaluar una libreria en Python para generar diagramas. El 22/10 lo revisamos y decidimos quedarnos con draw.io
+para los diagramas editables y Mermaid dentro de los documentos; despues sumamos Archify para las vistas interactivas.
+Esto es lo que usamos hoy.
 
-## Aplica a
-
-Proyectos que documentan F3 (modelo de datos), F4 (servicios) y F5 (infraestructura / despliegue) y desean diagramas reproducibles y versionables en Git.
-
-## Ubicación en el repositorio
+## Donde estan
 
 | Ruta | Contenido |
 | --- | --- |
-| `arquitectura/diagramas/` | Diagramas editables (`.drawio`) y, si se generan, scripts de renderizado |
-| `arquitectura/diagramas/out/` | Salidas regenerables (PNG), si se opta por versionarlas |
+| `arquitectura/diagramas/` | Diagramas editables (`.drawio`) |
+| Documentos `.md` de `arquitectura/` y `entrega/fuente/` | Diagramas en Mermaid escritos dentro del texto (por ejemplo, el C4 de `arquitectura/c4.md`) |
+| `.archify/` | Fuentes de las vistas interactivas hechas con Archify |
+| `entrega/diagramas/` | Copia de los `.drawio` y las vistas HTML de Archify que van en la entrega |
 
-## Diagramas .drawio editables
+## Diagramas draw.io
 
-TalkLate mantiene su diagrama de modelo de dominio como archivo **`.drawio`** (mxGraph XML), editable con [draw.io](https://app.diagrams.net/), la extensión **Draw.io Integration** de VS Code, o draw.io Desktop.
+Los `.drawio` (XML de mxGraph) se abren con [draw.io](https://app.diagrams.net/), la extension **Draw.io
+Integration** de VS Code o draw.io Desktop.
 
 | Archivo | Fase | Contenido |
 | --- | --- | --- |
-| `modelo_dominio.drawio` | F3 | Entidades del dominio (Usuario, Conversación, Lenguaje, MensajeOriginal, MensajeDestino, Canal, Entonación, Región, País) y sus relaciones |
+| `modelo_dominio.drawio` | F3 | Entidades del dominio (Usuario, Conversacion, Lenguaje, MensajeOriginal, MensajeDestino, Canal, Entonacion, Region, Pais) y sus relaciones |
+| `c4_contexto.drawio` | F4 | C4 nivel 1: TalkLate, sus usuarios y los sistemas externos |
+| `c4_contenedores.drawio` | F4 | C4 nivel 2: app, API y base de datos |
+| `despliegue.drawio` | F4 | Vista de despliegue |
+| `secuencia_traduccion.drawio` | F4 | Secuencia de la traduccion de un mensaje |
 
-**Regla:** el `.drawio` es la fuente de verdad editable. No se versiona un PNG exportado como duplicado permanente del mismo diagrama — se regenera desde el `.drawio` cuando se necesite una imagen estática.
+**Regla:** el `.drawio` es la fuente editable. No versionamos un PNG exportado como copia permanente del mismo
+diagrama; si se necesita una imagen, se exporta desde el `.drawio`.
 
-## Diagramas C4 (a futuro)
+## Diagramas en Mermaid
 
-Cuando se decida el stack técnico (F3) y se avance a F4/F5, se recomienda adoptar notación C4 (Contexto, Contenedores, Componentes) para documentar la arquitectura de software, ya sea a mano en `.drawio` o con una herramienta como [Diagrams](https://diagrams.mingrammer.com/) (Python) si el equipo prefiere diagramas generados por código.
+Los C4 y los componentes de la API estan escritos en Mermaid dentro de los propios documentos, asi el diagrama
+cambia en el mismo commit que el texto. Para la entrega, `entrega/fuente/herramientas/render.js` los convierte en
+imagenes.
+
+## Vistas interactivas con Archify
+
+Archify genera paginas HTML interactivas a partir del codigo del repositorio. Con el hicimos la vista general de la
+arquitectura (con el flujo de voz), la vista hexagonal del backend, la secuencia de un mensaje de voz y el modelo de
+datos. La skill no se versiona (pesa 17 MB); se reinstala con `npx skills add tt-a1i/archify` y `skills-lock.json`
+fija la version.
 
 ## Versionado
 
-- Versionar siempre los `.drawio` (son la fuente editable).
-- Los PNG exportados son opcionales y regenerables; no son la fuente de verdad.
-
----
-
-*Convención de la Fase 0 (Línea Base Institucional) de SoftVerse.*
+- Siempre se versionan los `.drawio` y las fuentes de Archify.
+- Las imagenes exportadas son opcionales y se pueden regenerar; no son la fuente de verdad.

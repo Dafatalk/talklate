@@ -1,8 +1,9 @@
-# Backend TalkLate — SurrealDB como fuente de verdad
+# Backend TalkLate - SurrealDB como fuente de verdad
 
-El backend usa **SurrealDB** como fuente de verdad a través de una capa de
-adaptadores (repositorio). SQLite queda disponible solo como driver alterno para
-tests offline. La decision esta en `arquitectura/decisiones.md` (ADR-012).
+La prueba de concepto del 14/10 guardaba todo en SQLite. Poco despues pasamos a **SurrealDB** como base principal
+(ADR-012) y el 23/10, despues de preguntarnos si nos convenia mas PostgreSQL, decidimos quedarnos con ella. SQLite
+sigue en el repositorio, pero solo para correr las pruebas sin servidor. Este documento explica como esta conectado
+el backend a SurrealDB, que variables necesita y como verificar que todo funciona.
 
 **Version requerida: SurrealDB 3.x** (probado con 3.0.4). El esquema usa funciones
 de la v3 (`string::is_email`); con la 2.x no carga, y el backend lo revisa al arrancar.
@@ -29,21 +30,21 @@ puerto `Repositorio`; la composicion (`src/composicion.js`) elige el adaptador c
   al arrancar).
 - `src/server.js` + `src/composicion.js`: eligen el adaptador con `DB_DRIVER` y conectan antes de escuchar.
 
-## Configuración (variables de entorno)
+## Configuracion (variables de entorno)
 
-| Variable | Default | Descripción |
+| Variable | Default | Descripcion |
 |---|---|---|
 | `DB_DRIVER` | `surreal` | `surreal` (fuente de verdad) o `sqlite` (tests/offline) |
 | `SURREAL_URL` | instancia **remota** (SurrealDB Cloud) | Endpoint HTTP; acepta tambien `wss://host/rpc` y lo normaliza a `/sql`. Nunca apunta a local por defecto |
 | `SURREAL_NS` | `talklate` | Namespace |
 | `SURREAL_DB` | `app` | Base de datos |
-| `SURREAL_USER` / `SURREAL_PASS` | — | Credenciales del usuario de BD (requeridas para el remoto). En produccion (`NODE_ENV=production`) no se acepta `root/root` |
+| `SURREAL_USER` / `SURREAL_PASS` | (ninguno) | Credenciales del usuario de BD (requeridas para el remoto). En produccion (`NODE_ENV=production`) no se acepta `root/root` |
 | `SURREAL_TIMEOUT_MS` | `15000` | Timeout por consulta |
 
 ## Levantar (siempre contra el remoto)
 
-El backend apunta por defecto a la instancia **remota** de SurrealDB Cloud; no se usa
-ninguna instancia local. La configuración (URL, credenciales, claves) vive en
+Para desarrollar usamos la instancia en la nube. El backend apunta por defecto a la instancia **remota** de SurrealDB Cloud; no se usa
+ninguna instancia local. La configuracion (URL, credenciales, claves) vive en
 `backend/.env` (gitignoreado); `npm run dev` / `npm start` la cargan solas
 (`--env-file-if-exists=.env`).
 
@@ -53,10 +54,10 @@ npm run dev   # lee backend/.env y conecta al Cloud (aplica esquema + semilla al
 ```
 
 `backend/.env` debe traer al menos `SURREAL_USER` y `SURREAL_PASS` (usuario de BD con
-rol suficiente), más `JWT_SECRET` y `TALKLATE_CLAVE_CIFRADO`. `GET /health` incluye el
-estado de la conexión a SurrealDB (`db.ok`).
+rol suficiente; no estan en el repositorio, se las pides a Julian), mas `JWT_SECRET` y `TALKLATE_CLAVE_CIFRADO`. `GET /health` incluye el
+estado de la conexion a SurrealDB (`db.ok`).
 
-## Verificación
+## Verificacion
 
 ```bash
 # Adaptadores contra la instancia (prueba de humo de los repos)
@@ -79,11 +80,11 @@ CI corre las dos: `backend` (SQLite) y `backend-surreal` (levanta SurrealDB 3.0.
 
 ## Notas
 
-- **Idioma:** las tablas y campos del esquema están en **inglés** (`user`, `country`,
-  `original_message`, …); el API/dominio siguen en español y el adaptador
-  (`src/adaptadores/persistencia/surreal/repositorio.js`) traduce EN↔ES en cada operación. Los **valores de enum** se
-  mantienen en español (origen/destino, usuario/interlocutor, Pendiente…, abierto…)
-  porque la lógica de negocio y el API los usan tal cual.
+- **Idioma:** las tablas y campos del esquema estan en **ingles** (`user`, `country`,
+  `original_message`, etc.); la API y el dominio siguen en espanol y el adaptador
+  (`src/adaptadores/persistencia/surreal/repositorio.js`) traduce entre ingles y espanol en cada operacion. Los **valores de enum** se
+  mantienen en espanol (origen/destino, usuario/interlocutor, Pendiente, abierto, etc.)
+  porque la logica de negocio y el API los usan tal cual.
 - `ns/db` se crean solos al conectar (`DEFINE NAMESPACE/DATABASE IF NOT EXISTS`).
 - **No se usa SurrealDB local**: el default de `SURREAL_URL` es la instancia remota.
 - Conexion: se entra una vez con `/signin` y se reutiliza el token (Bearer). Mandar
