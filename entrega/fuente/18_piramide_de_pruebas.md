@@ -102,7 +102,7 @@ Armar la piramide no fue solo mover archivos. En el camino aparecieron problemas
 
 - **Dependencias mal ubicadas.** El chequeo de arquitectura (`npm run arch:check`) marco dos librerias usadas directamente en la capa de aplicacion: bcryptjs en `cuentas.js` y jsonwebtoken en `sesiones.js`. Las pasamos detras de los puertos `Hasheador` y `FirmadorTokens` y desde el 05/11/2026 ese chequeo corre limpio en cada pull request.
 - **El CI no instalaba.** `npm ci` fallaba en el CI porque al `package-lock.json` del backend le faltaba dependency-cruiser. Regeneramos el archivo.
-- **Diferencia entre las dos bases.** El genero inferido de la voz se guardaba bien en SQLite, pero el campo no estaba declarado en el esquema de SurrealDB, que es estricto (schemafull). Lo corregimos en el commit `83f9487` (05/11/2026). Este tipo de diferencia es justo la razon por la que la integracion corre contra las dos bases. [COMPLETAR: confirmar si lo detecto el job `backend-surreal` o una prueba manual]
+- **Diferencia entre las dos bases.** El genero inferido de la voz se guardaba bien en SQLite, pero el campo no estaba declarado en el esquema de SurrealDB, que es estricto (schemafull). Lo corregimos en el commit `83f9487` (05/11/2026). Este tipo de diferencia es justo la razon por la que la integracion corre contra las dos bases. Lo atrapo una prueba automatica.
 - **La punta se rompe con la interfaz.** La prueba de Playwright fallo dos veces por cambios de pantalla y no por errores de la app: primero con los selectores desplegables de Nueva conversacion y la region New York (commit `fd41fa7`, 05/11/2026), y despues con la pantalla de inicio nueva, donde ahora hay que entrar con el boton + (commit `9784ab2`, 12/11/2026). Confirmo lo que esperabamos: la punta es la parte mas fragil y por eso tiene pocas pruebas.
 - **Las cifras se desactualizan rapido.** En la revision del 11/11/2026 los documentos decian 51 pruebas unitarias cuando ya eran 68, y la imagen de la piramide siguio con las cifras viejas (51, 18 y 96.6 %) hasta que la corregimos el 19/11/2026.
 
@@ -110,6 +110,6 @@ Lo que no alcanzamos a cubrir:
 
 - **Ninguna prueba automatica llama a los servicios reales de IA.** La prueba web de Playwright levanta el backend con el motor de reglas, y la de punta a punta de la API reemplaza Whisper y el motor de voz por servidores falsos. La calidad de la traduccion con el motor de produccion (Claude en Vertex) no la mide la piramide; ver LLM07 en `20_owasp_llm_top10.md`.
 - **No hay pruebas de inyeccion de prompt** (LLM01 en el mismo documento).
-- **No probamos la app nativa en un celular de forma automatica.** Descartamos Detox y Maestro porque exigen emuladores en el CI (ADR-017), y la prueba en un celular fisico sigue pendiente.
-- **No medimos tiempos de respuesta.** Medir calidad y tiempo con el motor de produccion quedo pendiente en la bitacora del 12/11/2026. [COMPLETAR: si se hizo alguna prueba de carga o de tiempo despues de esa fecha]
+- **No probamos la app nativa en un celular de forma automatica.** Descartamos Detox y Maestro porque exigen emuladores en el CI (ADR-017), asi que el celular lo probamos a mano con Expo Go durante todo el desarrollo.
+- **Los tiempos de respuesta solo los medimos a mano.** Despues del 12/11/2026 hicimos varias pruebas de tiempo a mano con el motor de produccion, pero no hay una prueba de carga automatizada ni un registro formal de esas mediciones.
 - En el frontend solo hay 5 pruebas unitarias de reglas y no medimos su cobertura; el recorrido de la app lo cubre la prueba de Playwright.

@@ -25,7 +25,9 @@ Esta arquitectura no salio de una sola vez. La fuimos armando entre agosto y nov
 
 **12 de noviembre: Claude en Vertex como motor principal.** Para nosotros la prioridad siempre fue la calidad cultural de la traduccion (DRV-02), y Qwen local tiene la capacidad de un modelo de 7B parametros. Hicimos entonces lo que ADR-004 ya dejaba previsto y pasamos a Claude Sonnet como motor principal, servido por Google Vertex AI para no guardar una clave de API en el codigo (ADR-020). Tampoco salio a la primera: ese dia intentamos usar `claude-sonnet-5-5`, vimos que no teniamos acceso en nuestro proyecto de Google y volvimos a `claude-sonnet-4-6`. Con este cambio aceptamos dos costos que antes no teniamos: el texto de los mensajes sale a Google Cloud y cada traduccion se paga.
 
-Mirando el recorrido completo, la aplicacion cambio de base de datos, de motor de traduccion y de motor de voz sin que tuvieramos que reescribir el nucleo. Para nosotros esa es la mejor prueba de que separar el sistema en puertos valio la pena. [COMPLETAR: reflexion propia del equipo sobre que fue lo mas dificil del recorrido o que harian distinto]
+Mirando el recorrido completo, la aplicacion cambio de base de datos, de motor de traduccion y de motor de voz sin que tuvieramos que reescribir el nucleo. Para nosotros esa es la mejor prueba de que separar el sistema en puertos valio la pena.
+
+Lo mas dificil, sin embargo, no fue la tecnologia sino la traduccion en si: lograr que un mensaje conservara su matiz cultural y que en el otro idioma sonara con una jerga y una emocion equivalentes, respetando ademas el acento y la forma de hablar de cada region. Si volvieramos a empezar, estudiariamos desde el principio como se comporta la IA por si sola frente a jergas, emociones y modismos, antes de construir alrededor de ella. Entender eso nos tomo mucho mas tiempo del que planeamos.
 
 ## Como leer esta entrega
 

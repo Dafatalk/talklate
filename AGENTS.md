@@ -51,7 +51,7 @@ este resumen no coincide con esos archivos, mandan ellos.
 
 | Carpeta | Contenido |
 | --- | --- |
-| `backend/` | API REST `/api/v1` en Node.js 22 + Express + SurrealDB (SQLite solo en pruebas), en arquitectura hexagonal (ADR-013). Traduccion con Claude Sonnet en Google Vertex AI como motor principal (ADR-020) y motor de reglas como respaldo parcial; Qwen local (Ollama) queda como adaptador alternativo sin uso (ADR-004 ajustado por ADR-020). Voz: Whisper para transcribir y ElevenLabs para sintetizar (ADR-014, ADR-019) |
+| `backend/` | API REST `/api/v1` en Node.js 22 + Express + SurrealDB (SQLite solo en pruebas), en arquitectura hexagonal (ADR-013). Traduccion con Claude Sonnet en Google Vertex AI como motor principal (ADR-020) y motor de reglas como respaldo parcial; Qwen local (Ollama) sigue disponible como motor alternativo detras del mismo puerto (ADR-004 ajustado por ADR-020). Voz: Whisper para transcribir y ElevenLabs para sintetizar (ADR-014, ADR-019) |
 | `frontend/` | App movil Expo (React Native) adaptada del template de UI **Luna** (`componentes/template/native-luna`) |
 | `requerimientos/` | Mapa de impacto, historias, criterios de aceptacion, requerimientos, matriz de sensibilidad, sprints y liberaciones |
 | `arquitectura/` | Modelo de datos, drivers, ADR, stack y diagramas C4 |

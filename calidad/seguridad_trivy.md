@@ -110,5 +110,5 @@ Lo que no alcanzamos:
 - **Actualizar Trivy.** Seguimos en la version 0.69.3 aunque ya hay una mas nueva; cambiarla implica actualizar la version y el checksum en `seguridad.yml`.
 - **Sacar el identificador del proyecto de Google Cloud de `run-talklate.sh`.** No es un secreto, pero deberia leerse del entorno.
 - **Generar un SBOM** (lista de componentes) con `trivy sbom` en el CI. Quedo como brecha en la revision OWASP (LLM04).
-- **El escaneo de configuraciones no tiene nada que revisar todavia.** No hay Dockerfile ni infraestructura como codigo porque el despliegue sigue pendiente. [COMPLETAR: como y donde se va a desplegar el backend]
+- **El escaneo de configuraciones no tiene nada que revisar todavia.** No hay Dockerfile ni infraestructura como codigo porque el despliegue sigue pendiente. Todo se va a desplegar en Google Cloud (GCP); cuando existan esos archivos, Trivy los va a revisar.
 - **Trivy no ve los riesgos de usar un modelo de lenguaje.** Para eso hicimos la revision OWASP LLM Top 10.

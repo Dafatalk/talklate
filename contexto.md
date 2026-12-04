@@ -17,9 +17,10 @@ completa. La declaracion no la volvimos a cambiar; lo que si cambio fue todo lo 
 alrededor, y por eso este documento tiene, ademas de la vision original, una seccion de alcance
 que aterriza lo que prometemos.
 
-[COMPLETAR: de donde salio la idea de TalkLate. Por ejemplo, si fue una experiencia propia o de
-alguien cercano intentando hablar con una persona de otro pais, o algo que notaron usando
-traductores. En el repositorio no hay registro de esto y conviene que lo cuenten ustedes.]
+La idea de TalkLate no nacio de un dia para otro. Le veniamos dando vueltas desde hace
+anos, pero el proceso formal empezo este semestre, cuando la escogimos como proyecto de grado.
+Por eso el primer commit (15/08/2026) ya trae la vision armada: la idea llevaba tiempo madurando
+antes de llegar al repositorio.
 
 Mientras redactabamos la necesidad del cliente nos quedo dando vueltas una pregunta: si la
 necesidad real era "comunicarse" o si habia algo mas fino, la diferencia entre comunicarse de
@@ -53,8 +54,9 @@ que suene natural y no una traduccion de diccionario.
 La plantilla de Moore obliga a separar la declaracion en piezas, y al hacerlo se ven dos cosas.
 El "cliente" es muy amplio (cualquier persona que necesite hablar en otro idioma), y lo que nos
 diferencia no es traducir, porque eso ya lo hacen DeepL o Meta Seamless, sino la parte cultural.
-[COMPLETAR: si recuerdan como llegaron a esa lista de competidores o si probaron alguno de ellos,
-cuentenlo aca en una o dos frases.]
+Para armar la lista fuimos directo a los mas grandes. Probamos DeepL y Google Translate:
+traducen muy bien, pero no mantienen el acento ni la esencia del mensaje, y no son faciles de
+usar en una situacion rapida, por ejemplo en la calle.
 
 | Elemento | Definicion |
 | --- | --- |

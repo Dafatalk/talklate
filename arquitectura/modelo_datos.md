@@ -25,8 +25,8 @@ Lo que todavia no esta al dia en este documento:
 
 - La tabla de problemas reportados de la app (`problema` en SQLite, `problem_report` en SurrealDB) y el campo del genero inferido de la voz en el mensaje original ya existen en la base, pero aun no estan descritos aqui. Estan en la matriz de sensibilidad.
 - Los datos simulados de Lenguaje y Region conservan California, Paris y Rio de Janeiro, heredados del Excel. El catalogo que carga la app hoy solo tiene Antioquia (Colombia) y New York (Estados Unidos).
-- [COMPLETAR: si el profesor Farid ya valido las combinaciones unicas propuestas y en que fecha]
-- [COMPLETAR: si el Excel y el MER se actualizaron con los cambios de ADR-008]
+- Las combinaciones unicas las reviso el profesor Farid el 02/12/2026 y nos pidio ajustarlas; ese ajuste esta en curso.
+- La version del Excel del modelo de dominio y de su diagrama que esta en el repositorio es del 02/10/2026, anterior a ADR-008, y todavia no muestra estos cambios (por ejemplo `LenguajeRegion`, `notaCultural` o el consentimiento de datos). Falta subir la version actualizada.
 
 Diagrama editable de referencia: [`diagramas/modelo_dominio.drawio`](diagramas/modelo_dominio.drawio).
 

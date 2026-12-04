@@ -12,12 +12,13 @@ Somos Julian David Diaz Medina y Diego Alejandro Franco Atehortua. El director d
 grado es el profesor Wider Farid Sanchez Garzon, con quien nos reunimos durante todo el semestre
 (las actas estan en `seguimiento/records/`).
 
-[COMPLETAR: programa academico, universidad y nombre exacto de la materia o modalidad de grado,
-tal como aparece en el anteproyecto.]
+Somos estudiantes de Ingenieria de Sistemas de la Universidad Catolica de Oriente (UCO), y
+TalkLate es nuestro proyecto de grado final, en la modalidad de proyecto final.
 
-[COMPLETAR: un parrafo corto, en palabras de ustedes, sobre de donde salio la idea de TalkLate.
-En el repositorio no hay registro de eso; el primer commit (15/08/2026) ya trae la vision armada
-en `seguimiento/visión/Visión.xlsx`.]
+La idea de TalkLate no nacio de un dia para otro. Le veniamos dando vueltas desde hace
+anos, pero el proceso formal empezo este semestre, cuando la escogimos como proyecto de grado.
+Por eso el primer commit (15/08/2026) ya trae la vision armada: la idea llevaba tiempo madurando
+antes de llegar al repositorio.
 
 ## Como llegamos hasta aca
 
@@ -42,9 +43,11 @@ por que hay documentos viejos que dicen otra cosa:
   30 segundos por frase al no usar la GPU de Apple, y terminamos en ElevenLabs (ADR-019).
 - La traduccion empezo con Qwen local en Ollama y Claude de respaldo (ADR-004). El 12/11
   invertimos el orden: Claude Sonnet en Google Vertex AI es el motor principal y Qwen queda como
-  adaptador disponible pero sin uso (ADR-020).
+  adaptador disponible: los dos motores siguen abiertos detras del mismo puerto (ADR-020).
 - La region de ingles era Miami hasta el 05/11, cuando la cambiamos a New York.
-  [COMPLETAR: por que eligieron New York y Antioquia como el par de regiones del MVP.]
+  Elegimos Antioquia porque somos de aqui: conocemos sus expresiones y podemos juzgar si
+  una traduccion suena natural. Del otro lado escogimos el ingles de New York, porque es un
+  acento muy marcado y con jerga propia, y eso pone a prueba de verdad la parte cultural.
 
 ## Estado real del proyecto
 
@@ -58,13 +61,17 @@ Lo que funciona hoy, en local y en el CI:
   vista de administracion para el catalogo de idiomas y regiones.
 - Pruebas automaticas: 78 unitarias, 29 de integracion y 4 de punta a punta, con 96.5 % de
   cobertura de lineas en el backend. Trivy en cada pull request.
+- Pruebas con usuarios: la mostramos a estudiantes de idiomas de la universidad. Les gusto y
+  el feedback fue positivo; nos dijeron que serviria en varios paises para que personas que no
+  son tecnicas logren traducciones mas exactas.
 
 Lo que todavia no esta, o no esta probado:
 
 - No hay despliegue en produccion (la fase F10 sigue bloqueada). Todo corre en local.
-- No hemos probado la app en un celular fisico; por eso las historias HU0001 y HU0004 siguen
-  abiertas.
-- No hemos medido tiempo ni calidad con el motor de produccion (Claude en Vertex). La linea base
+- La app la probamos siempre en el celular con Expo Go, pero a mano: no hay pruebas
+  automaticas corriendo en un celular.
+- Los tiempos con el motor de produccion (Claude en Vertex) los medimos a mano varias veces,
+  pero no hay una medicion formal registrada ni prueba de carga. La linea base
   que existe (14 de 15 modismos) es del motor de reglas y no sirve como evidencia.
 - El glosario cultural tiene 196 entradas y ninguna esta validada por hablantes nativos. Lo mismo
   aplica al dataset de 1500 pares Paisa/NYC en `datasets/`.
@@ -154,11 +161,18 @@ integrante, el CI corre las pruebas y Trivy, y la bitacora deja registro de que 
 El profesor nos pidio en la reunion del 15/10 ser muy cuidadosos con esa revision humana y poder
 explicar cada parte; esa es la regla que nos pusimos.
 
-[COMPLETAR: como reviso cada uno, en la practica, lo que genero la IA (por ejemplo: leer el diff
-completo, correr la app, rechazar o reescribir partes) y un par de ejemplos concretos de cosas
-que tuvieron que corregir o descartar.]
+En el dia a dia la IA funcionaba como un companero que propone: nos daba recomendaciones y
+borradores, y nosotros decidiamos que se quedaba. Casi nunca entraba algo tal cual; lo
+adaptabamos a lo que ya habiamos decidido, lo corregiamos o lo descartabamos. Para revisar,
+cada uno corria la app en el celular con Expo y las pruebas automaticas antes de abrir el pull
+request. Dos ejemplos de cosas que tuvimos que corregir: el motor de reglas entregaba
+traducciones palabra por palabra ("eat go") con total confianza y decidimos que mejor fallara
+con un mensaje claro (ADR-020), y la voz siempre salia de hombre porque el genero se perdia
+antes de llegar al sintetizador (ADR-019).
 
-[COMPLETAR: que partes escribieron ustedes sin IA (por ejemplo el mapa de impacto hecho con el
-profesor, el modelo de dominio, el glosario, la vision).]
+Lo que hicimos nosotros: el mapa de impacto (lo armamos en vivo con el profesor),
+el modelo de dominio enriquecido y el anemico, la vision, las decisiones de arquitectura (ADR) y
+los drivers, y una parte del codigo. En algunos de esos documentos la IA nos ayudo despues a
+pasarlos a Markdown y darles formato, pero el contenido y las decisiones salieron de nosotros.
 
 La declaracion formal esta en `seguimiento/marco_metodologico.md`, seccion 7.
