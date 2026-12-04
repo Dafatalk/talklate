@@ -3,7 +3,9 @@
 **Version:** 1.1 (12/11/2026)
 **Referencia:** OWASP Top 10 for LLM Applications, edicion 2026 (publicada el 04/08/2026), repositorio https://github.com/GenAI-Security-Project/GenAI-LLM-Top10 (carpeta `2026/final/`).
 
-Este documento revisa TalkLate contra los 10 riesgos de la lista. Es una revision honesta: marca lo que esta cubierto, lo que esta cubierto a medias y lo que falta. Los controles ya existian en el codigo (se construyeron por las convenciones de seguridad y la arquitectura hexagonal), pero hasta la revision del 11/11/2026 no estaban contrastados con esta lista. La version 1.1 recoge los ajustes hechos el 12/11/2026 y el cambio de motor de traduccion (ADR-020).
+El 11/11/2026 el profesor nos pregunto si habiamos aplicado el OWASP Top 10 para aplicaciones con LLM. La respuesta era que no: el proyecto no lo mencionaba en ninguna parte. Varios controles si estaban en el codigo, porque salieron de las convenciones de seguridad y de la arquitectura hexagonal, pero nunca los habiamos contrastado con esta lista. Ese mismo dia revisamos el codigo riesgo por riesgo y escribimos este documento, marcando que esta cubierto, que esta cubierto a medias y que falta. La primera version dio 2 riesgos cubiertos (LLM03 y LLM08), 1 que no aplica (LLM09) y 7 parciales.
+
+Al dia siguiente, el 12/11/2026, corregimos las brechas que costaban poco y cambiamos el motor de traduccion a Claude en Vertex (ADR-020). Esta version 1.1 recoge esos cambios; por eso LLM10 ya aparece como cubierto.
 
 > Nota: los nombres de los riesgos son los oficiales; las definiciones y estrategias de la tabla son un resumen propio del equipo.
 
@@ -180,3 +182,26 @@ TalkLate no usa RAG, embeddings, memoria de agentes ni cache semantica. SurrealD
 - Complementa a Trivy (`seguridad_trivy.md`): Trivy cubre el eslabon de dependencias y secretos; este documento cubre los riesgos propios de usar un modelo de lenguaje.
 - Los controles probados estan en la piramide de pruebas (`piramide_de_pruebas.md`): cifrado, logs sin datos personales, limites de uso y validaciones.
 - Responde al driver de privacidad (DRV-03), a RNF-011 y a las convenciones de seguridad (`convenciones/seguridad.md`).
+
+## 6. Lo que encontramos y lo que no alcanzamos
+
+Revisar el codigo con la lista en la mano nos mostro cosas que no habiamos visto con las pruebas ni con Trivy. Estas las corregimos el 12/11/2026:
+
+- **La salida del modelo no estaba del todo controlada.** `nota_cultural` y `region_origen` se aceptaban sin revisar tipo ni largo. Ahora solo pasan como texto acotado (500 y 80 caracteres) y hay una prueba unitaria.
+- **Llamadas sin limite.** Qwen no tenia tope de salida y la llamada a Vertex no tenia tiempo limite, ademas de que el SDK reintentaba por su cuenta. Agregamos `num_predict` en Qwen y 30 s sin reintentos en Vertex (commit `79dc8bb`).
+- **El reporte de problemas no tenia limite de uso.** Quedo en 10 por hora por usuario.
+- **La politica de datos se habia quedado atras.** No nombraba a Google Cloud ni a ElevenLabs, y el genero inferido de la voz no estaba en la matriz de sensibilidad. Actualizamos los dos documentos.
+- **El motor de reglas entregaba traducciones palabra por palabra** cuando el texto no traia modismos conocidos. Ahora falla con un error claro (commit `47032bb`).
+- **Administrador con contrasena conocida.** El backend creaba un administrador con `Admin123!` si no se configuraba otra. En produccion ahora se niega a crear ese usuario sin `ADMIN_PASSWORD` (seccion 4).
+
+Durante la integracion de Vertex tambien vimos el problema de fijar el modelo: el mismo dia cambiamos el modelo por defecto a `claude-sonnet-5-5` porque `claude-sonnet-4-6` parecia no estar habilitado en el proyecto de Google, y luego volvimos a `claude-sonnet-4-6` al comprobar que ese si estaba habilitado y el 5-5 no (commits `8c63506` y `05adc98`). De ahi sale la brecha de LLM04: los valores por defecto de Vertex y de la API directa no coinciden.
+
+Lo que no alcanzamos antes de la entrega:
+
+- Delimitar el texto del usuario dentro del prompt, quitar caracteres Unicode invisibles y escribir pruebas de inyeccion (LLM01). Toca el prompt de transcreacion y hay que probarlo con el modelo real.
+- Generar un SBOM y unificar el modelo por defecto (LLM04).
+- Que hablantes nativos revisen el glosario: hoy son 0 de 196 entradas validadas (LLM05 y LLM07).
+- Medir la calidad con Claude en Vertex y con modismos distintos a los del motor de reglas. La cifra de 14 de 15 es una linea base, no una medida de calidad (LLM07).
+- Un tope de gasto diario y limites guardados en una base compartida (LLM06).
+- Un aviso en la pantalla de chat de que el texto sale a terceros (LLM02), y una nota escrita sobre los terminos de Anthropic, Google Cloud y ElevenLabs.
+- Sacar el correo personal del administrador por defecto del codigo.

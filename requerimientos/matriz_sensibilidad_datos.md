@@ -2,6 +2,10 @@
 
 **Fase 2 - exigida por `convenciones/seguridad.md` seccion 1.** Clasifica cada dato del sistema y dice que control lo protege y donde esta implementado.
 
+Esta matriz la empezamos el 14/10/2026, cuando el backend ya guardaba usuarios, conversaciones y mensajes y teniamos que decidir como proteger cada dato (ADR-010). La convencion de seguridad del proyecto la exige, pero tambien nos sirvio para algo practico: recorrer dato por dato y responder quien lo puede ver, si va cifrado, si puede aparecer en los logs y donde esta el codigo que lo protege. De ese ejercicio salieron decisiones como cifrar en reposo el contenido de los mensajes y no escribir nunca el correo en los logs.
+
+La matriz cambia cuando cambia la app. La ultima actualizacion fue el 12/11/2026: en la revision OWASP del dia anterior nos dimos cuenta de que el genero que inferimos de la voz se guardaba por mensaje y no aparecia aqui, y de que el texto ya salia a Google Cloud (Vertex) y a ElevenLabs sin que la matriz ni la politica de datos los nombraran. Agregamos esas filas y la seccion de envio a terceros.
+
 Clasificaciones: **Publico**, **Interno** (solo usuarios autenticados), **Confidencial** (roles especificos), **PII** (identifica personas naturales).
 
 | Entidad | Dato | Clasificacion | Controles | Donde se implementa |

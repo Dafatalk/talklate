@@ -9,6 +9,28 @@ Cada entidad documenta sus atributos, sus reglas de negocio y sus **combinacione
 negocio de cada entidad y estan implementadas como indices `UNIQUE` en el esquema de SurrealDB
 (`backend/db/surreal/schema.surql`). La correspondencia con la base de datos esta al final.
 
+## Como llegamos a este modelo
+
+El modelo de datos empezo como una hoja de Excel, el `Modelo de Dominio Enriquecido.xlsx` (`seguimiento/follow-up/modelo_dominio/`), donde escribimos cada objeto de dominio con sus atributos, responsabilidades, reglas de negocio y datos simulados. En la mentoria del 15/08/2026 el profesor Wider Farid Sanchez Garzon nos hizo ver que a casi todas las entidades les faltaban las combinaciones unicas. Nos lo explico con el ejemplo de Pais y Departamento: el nombre de un pais no se repite, pero el nombre de un departamento solo no se repite dentro del mismo pais. Con esa idea revisamos entidad por entidad y el 04/10/2026 cerramos la propuesta de combinaciones unicas para todas (seccion final de este documento).
+
+El segundo cambio grande llego al programar. El 14/10/2026 implementamos el backend con SQLite (ADR-003) y, al pasar el Excel a tablas, aparecieron diferencias que registramos en ADR-008:
+
+- En el Excel cada Lenguaje tenia un identificador de region. Asi "Espanol" tendria que repetirse por cada region donde se habla y su nombre dejaria de ser unico. Lo cambiamos por una relacion muchos a muchos (`LenguajeRegion`), que ademas sirve para validar Conversacion-RN-1.
+- En MensajeDestino el mensaje original era un campo de texto que copiaba el contenido. Lo volvimos una referencia a MensajeOriginal, para que el contenido tenga un solo origen, y agregamos `notaCultural`, `aproximada` y `motor`, que el traductor necesitaba guardar.
+- Usuario gano `contrasena` (solo el hash), `rol` y `consentimientoDatos`. La contrasena aparecia en los datos simulados y en las reglas RN-4 a RN-9, pero no en la lista de atributos del Excel. La fecha de nacimiento paso a marcarse como dato sensible; el Excel la marcaba por error como identificador junto con el correo.
+- El canal ya no queda fijo para toda la conversacion: cada mensaje lleva el suyo, porque la persona puede alternar entre hablar y escribir. Por lo mismo Conversacion-RN-2 cambio: el idioma origen se detecta con el primer mensaje, sea de voz o de texto, y no solo con el primer audio.
+- El catalogo de entonaciones paso de Formal, Informal y Tecnico a Neutral, Amigable, Alegre, Preocupado, Enojado y Formal.
+- En la reunion de la semana del 14/10/2026 el profesor nos dijo que los reportes son dinamicos y no hacen parte del modelo de dominio inicial. Por eso `reporte`, `token_refresco`, `sesion_revocada` y `recuperacion` quedaron como tablas de soporte y no como objetos de dominio.
+
+El tercer cambio fue de base de datos. El 15/10/2026 SurrealDB reemplazo a SQLite como fuente de verdad (ADR-012) y SQLite quedo solo para las pruebas que corren sin servidor. Las combinaciones unicas quedaron como indices `UNIQUE` en `backend/db/surreal/schema.surql`. Ese esquema usa nombres en ingles (`user`, `original_message`, `translated_message`), mientras que SQLite conserva los nombres en espanol del dominio; la traduccion de nombres queda encerrada en el adaptador (excepcion a ADR-009). Al escribirlo resolvimos otras ambiguedades del Excel, anotadas en `seguimiento/follow-up/modelo_dominio/schema/DECISIONES.md`: por ejemplo, el Excel marcaba Conversacion con LenguajePorConversacion como N:1, pero sus propios datos simulados ponian LC1 y LC2 en la misma conversacion, asi que lo modelamos como 1:N. El 23/10/2026 evaluamos pasar a PostgreSQL y decidimos quedarnos con SurrealDB, con la justificacion que esta en ADR-012.
+
+Lo que todavia no esta al dia en este documento:
+
+- La tabla de problemas reportados de la app (`problema` en SQLite, `problem_report` en SurrealDB) y el campo del genero inferido de la voz en el mensaje original ya existen en la base, pero aun no estan descritos aqui. Estan en la matriz de sensibilidad.
+- Los datos simulados de Lenguaje y Region conservan California, Paris y Rio de Janeiro, heredados del Excel. El catalogo que carga la app hoy solo tiene Antioquia (Colombia) y New York (Estados Unidos).
+- [COMPLETAR: si el profesor Farid ya valido las combinaciones unicas propuestas y en que fecha]
+- [COMPLETAR: si el Excel y el MER se actualizaron con los cambios de ADR-008]
+
 Diagrama editable de referencia: `diagramas/modelo_dominio.drawio`.
 
 ---
@@ -44,10 +66,10 @@ Diagrama editable de referencia: `diagramas/modelo_dominio.drawio`.
 | nombre | Alfanumerico | 1–50 | Si | No | Nombre del usuario. |
 | apellido | Alfanumerico | 1–50 | Si | No | Apellido del usuario. |
 | correo | Alfanumerico | 5–320 | Si | **Si** | Correo electronico, usado para contacto privado y seguridad. |
-| fechaNacimiento | Fecha | — | Si | **Si** | Fecha de nacimiento; no puede ser mayor a la actual. |
+| fechaNacimiento | Fecha | - | Si | **Si** | Fecha de nacimiento; no puede ser mayor a la actual. |
 | contrasena | Alfanumerico (hash bcrypt) | 60 | Si | **Si** | Solo se guarda el hash (Usuario-RN-4); nunca se devuelve ni se registra. |
 | rol | Alfanumerico | 5–7 | Si | No | `cliente` (por defecto) o `admin`. Lo asigna el sistema. |
-| consentimientoDatos | Fecha y tiempo | — | Si | **Si** | Cuando acepto la politica de tratamiento de datos (Ley 1581 de 2012). |
+| consentimientoDatos | Fecha y tiempo | - | Si | **Si** | Cuando acepto la politica de tratamiento de datos (Ley 1581 de 2012). |
 
 ### Responsabilidades y reglas de negocio
 
@@ -62,7 +84,7 @@ Diagrama editable de referencia: `diagramas/modelo_dominio.drawio`.
 | Solicitar Recuperacion de contrasena | | | Usuario-RN-7 | Verificar envio exitoso del correo con el codigo. | Fallo en servicio de mensajeria | "Ocurrio un error al enviar el codigo. Por favor intente nuevamente mas tarde." |
 | Restablecer Contrasena | correo, codigo, nueva contrasena | estado, mensaje | Usuario-RN-8 | El codigo debe coincidir con el generado y no haber expirado (ej. 15 min). | Codigo incorrecto/expirado | "El codigo de verificacion es invalido o ha expirado. Solicite uno nuevo." |
 | Restablecer Contrasena | | | Usuario-RN-9 | La nueva contrasena debe cumplir las mismas politicas que Usuario-RN-4. | Contrasena no valida | "La nueva contrasena no es segura. Use al menos 8 caracteres, numeros y simbolos." |
-| Cerrar Sesion | — | estado, mensaje | Usuario-RN-10 | El token de autenticacion debe ser valido, no expirado y corresponder a una sesion activa. | Sesion inactiva | "La sesion ya ha expirado o no es valida." |
+| Cerrar Sesion | - | estado, mensaje | Usuario-RN-10 | El token de autenticacion debe ser valido, no expirado y corresponder a una sesion activa. | Sesion inactiva | "La sesion ya ha expirado o no es valida." |
 
 ### Datos simulados (muestra)
 
@@ -81,9 +103,9 @@ Diagrama editable de referencia: `diagramas/modelo_dominio.drawio`.
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
 | nombre | Alfanumerico | 3–80 | Si | Default "Nueva Conversacion"; no puede contener caracteres especiales o palabras ofensivas (Conversacion-RN-4). No se puede modificar el identificador (Conversacion-RN-5). |
-| fecha y hora de inicio | Fecha y tiempo | — | Si | Autogenerado. |
-| usuario | Referencia a Usuario | — | Si | Usuario que crea la conversacion. |
-| lenguajePorConversacion | Referencia a LenguajePorConversacion | — | Si | Configuracion de idiomas de la conversacion. |
+| fecha y hora de inicio | Fecha y tiempo | - | Si | Autogenerado. |
+| usuario | Referencia a Usuario | - | Si | Usuario que crea la conversacion. |
+| lenguajePorConversacion | Referencia a LenguajePorConversacion | - | Si | Configuracion de idiomas de la conversacion. |
 
 ### Reglas de negocio
 
@@ -102,7 +124,7 @@ Diagrama editable de referencia: `diagramas/modelo_dominio.drawio`.
 | Configurar Parametros de Traduccion | Lenguaje, Region | estado, mensaje | Establece el contexto antes de enviar mensajes; idioma y region destino obligatorios, origen opcional. |
 | Traducir Mensaje | MensajeOriginal | estado, mensaje, MensajeDestino | Funcionalidad principal: recibe el mensaje (audio o texto), detecta origen si falta, procesa modismos/contexto emocional y genera el MensajeDestino por el mismo canal de entrada. Valida formato de audio compatible (mp3, wav, m4a), no vacio, dentro de limites de duracion. |
 | Consultar historial de conversaciones | identificador | Lista\<Conversacion\> | Recupera mensajes origen y destino vinculados al ID de conversacion. |
-| Registrar / Eliminar / Consultar Conversacion | — | — | CRUD estandar sobre la entidad. |
+| Registrar / Eliminar / Consultar Conversacion | - | - | CRUD estandar sobre la entidad. |
 
 ### Datos simulados (muestra)
 
@@ -128,16 +150,16 @@ Como la region ya no es un atributo del lenguaje sino una relacion muchos a much
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
 | nombre | Alfanumerico | 1–50 | Si | Nombre del idioma. No puede repetirse. |
-| regiones | Referencia a Region (varias) | — | No | Regiones donde se habla el lenguaje (relacion muchos a muchos `LenguajeRegion`, ver abajo). |
+| regiones | Referencia a Region (varias) | - | No | Regiones donde se habla el lenguaje (relacion muchos a muchos `LenguajeRegion`, ver abajo). |
 | codigo | Alfanumerico | 2–5 | Si | Formato ISO 639-1 / 639-2 (es, en, fr, etc.). |
-| activo | Logico | — | Si | Indica si el idioma esta disponible para traduccion. Default `false`. |
+| activo | Logico | - | Si | Indica si el idioma esta disponible para traduccion. Default `false`. |
 
 ### Reglas de negocio y responsabilidades
 
 | Responsabilidad | Regla | Descripcion |
 | --- | --- | --- |
-| Listar lenguajes disponibles | — | El nombre de un lenguaje no puede repetirse; no pueden existir dos lenguajes con identificadores iguales. |
-| Generar reporte de mala traduccion | — | Permite reportar una mala traduccion del modelo, promoviendo su mejora. |
+| Listar lenguajes disponibles | - | El nombre de un lenguaje no puede repetirse; no pueden existir dos lenguajes con identificadores iguales. |
+| Generar reporte de mala traduccion | - | Permite reportar una mala traduccion del modelo, promoviendo su mejora. |
 
 ### Datos simulados (muestra)
 
@@ -162,8 +184,8 @@ Como la region ya no es un atributo del lenguaje sino una relacion muchos a much
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
 | nombre | Alfanumerico | 3–5 | Si | Autogenerado y calculado, formato `LC{n}` incrementado por registro. |
-| conversacion | Referencia a Conversacion | — | Si | Conversacion a la que pertenece el lenguaje. |
-| lenguaje | Referencia a Lenguaje | — | Si | Lenguaje en el que esta dada la conversacion. |
+| conversacion | Referencia a Conversacion | - | Si | Conversacion a la que pertenece el lenguaje. |
+| lenguaje | Referencia a Lenguaje | - | Si | Lenguaje en el que esta dada la conversacion. |
 
 ### Reglas de negocio
 
@@ -187,10 +209,10 @@ iguales.
 | --- | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | No | Autogenerado. |
 | contenido | Texto | 1–5000 | Si | **Si** | Contenido textual del mensaje en su idioma original; no puede ser solo espacios. |
-| fechaCreacion | Fecha | — | Si | No | Autogenerado, no mayor a la actual. |
-| lenguajeConversacion | Referencia a LenguajePorConversacion | — | Si | Lenguaje en el que fue expresado el mensaje. |
-| canal | Referencia a Canal | — | Si | Canal por el cual se transmite el mensaje. |
-| entonacion | Referencia a Entonacion | — | Si | Entonacion con la que se dio el mensaje. |
+| fechaCreacion | Fecha | - | Si | No | Autogenerado, no mayor a la actual. |
+| lenguajeConversacion | Referencia a LenguajePorConversacion | - | Si | Lenguaje en el que fue expresado el mensaje. |
+| canal | Referencia a Canal | - | Si | Canal por el cual se transmite el mensaje. |
+| entonacion | Referencia a Entonacion | - | Si | Entonacion con la que se dio el mensaje. |
 
 ### Datos simulados (muestra)
 
@@ -208,14 +230,14 @@ iguales.
 | Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
-| mensajeOriginal | Referencia a MensajeOriginal | — | Si | Mensaje del que sale esta traduccion. |
+| mensajeOriginal | Referencia a MensajeOriginal | - | Si | Mensaje del que sale esta traduccion. |
 | contenidoTraducido | Texto (cifrado) | 1–5000 | Si | Contenido del mensaje traducido; se guarda cifrado (AES-256-GCM). |
 | notaCultural | Texto | 0–2000 | No | Explicacion del modismo adaptado, si lo hubo. |
-| aproximada | Logico | — | Si | Verdadero si quedaron palabras sin traducir. |
+| aproximada | Logico | - | Si | Verdadero si quedaron palabras sin traducir. |
 | motor | Alfanumerico | 1–60 | Si | Motor que tradujo (`qwen:...`, `claude:...` o `local`). |
-| fechaCreacion | Fecha | — | Si | Autogenerado, no mayor a la actual. |
+| fechaCreacion | Fecha | - | Si | Autogenerado, no mayor a la actual. |
 | estadoEntrega | Alfanumerico | 1–15 | Si | Valores: `Pendiente` (default), `Enviado`, `Entregado`, `Fallido`. |
-| lenguajeConversacion | Referencia a LenguajePorConversacion | — | Si | Lenguaje al que se tradujo el mensaje. |
+| lenguajeConversacion | Referencia a LenguajePorConversacion | - | Si | Lenguaje al que se tradujo el mensaje. |
 
 ### Datos simulados (muestra)
 
@@ -268,7 +290,7 @@ iguales.
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
 | nombre | Alfanumerico | 3–30 | Si | Nombre de la entonacion. Catalogo inicial: Neutral, Amigable, Alegre, Preocupado, Enojado, Formal. |
-| activo | Booleano | — | Si | Default `true`. Indica si esta disponible para uso. |
+| activo | Booleano | - | Si | Default `true`. Indica si esta disponible para uso. |
 
 ### Responsabilidades
 
@@ -292,7 +314,7 @@ iguales.
 
 | N. | Tipo | Atributos | Por que |
 | --- | --- | --- | --- |
-| 1 | Compuesta | nombre + identificador de pais | El nombre de una region no se repite dentro del mismo pais . Si puede repetirse en paises distintos. |
+| 1 | Compuesta | nombre + identificador de pais | El nombre de una region no se repite dentro del mismo pais. Si puede repetirse en paises distintos. |
 
 | Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
