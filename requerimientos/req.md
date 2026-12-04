@@ -4,6 +4,10 @@
 
 **Estado:** alineado con el Mapa de Impacto (`seguimiento/mapa_impacto/Mapa de Impacto.xlsx`) y las historias de usuario. Cada requerimiento funcional sale de una historia (trazabilidad REQ -> HU -> impacto) y cita la regla de negocio de `arquitectura/modelo_datos.md` que aplica. Los criterios de aceptacion estan en `criterios_aceptacion.md`.
 
+## Como armamos este documento
+
+Los requisitos funcionales los sacamos directamente de las historias de usuario, uno por historia, para que cualquiera pueda seguir el hilo desde el impacto del mapa hasta el requisito sin perderse. A cada uno le pusimos al lado la regla de negocio del modelo de dominio que lo sostiene. Eso vino de la mentoria del 15 de agosto, cuando el profe nos mostro que nos faltaban las combinaciones unicas en casi todas las entidades (por ejemplo, que una region no se repita dentro del mismo pais); varias de esas reglas terminaron siendo la fuente de un requisito, como pasa con REQ-IDIOMA-002. Los no funcionales fueron creciendo con el proyecto: RNF-010 entro cuando trabajamos la voz con emocion y RNF-011 cuando montamos el escaneo de dependencias con Trivy en noviembre. Lo que dejamos fuera del alcance esta al final, con la razon, para que no parezca un olvido.
+
 ## Actores
 
 | Actor | Descripcion |
@@ -13,6 +17,8 @@
 | Administrador | Mantiene el catalogo de idiomas y regiones y revisa los reportes de calidad. |
 
 ## Requerimientos funcionales
+
+Los requisitos estan agrupados por epica, igual que las historias. La columna "HU" dice de que historia sale cada uno y la columna "Regla o fuente" de donde sale la regla: el modelo de dominio, una ley o una decision nuestra. El orden por valor esta en la planificacion de sprints.
 
 ### Traduccion de mensajes
 
@@ -71,6 +77,8 @@
 | REQ-IDIOMA-003 | El sistema debe permitir al administrador activar o desactivar idiomas sin afectar las conversaciones existentes. | HU0025 Activar o desactivar un idioma o una region | Lenguaje.activo |
 
 ## Requerimientos no funcionales
+
+Los no funcionales los escribimos con un criterio que se pueda medir y con la forma de verificarlo, porque una cosa es decir "rapido" y otra es decir "3 segundos o menos en el 95 % de los casos". Cada uno apunta a un driver de arquitectura, que es por donde se conectan con las decisiones (ADR). Algunos todavia no tienen su medicion final con el motor de produccion; eso lo dejamos dicho en el plan de liberaciones.
 
 | ID | Atributo de calidad | Requisito y criterio medible | Driver | Como se verifica |
 | --- | --- | --- | --- | --- |

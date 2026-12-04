@@ -6,6 +6,10 @@
 
 Resumen: 26 requisitos funcionales, 11 requisitos no funcionales y 8 drivers de arquitectura (`06_drivers_de_arquitectura.md`).
 
+## Como armamos este documento
+
+Los requisitos funcionales los sacamos directamente de las historias de usuario, uno por historia, para que cualquiera pueda seguir el hilo desde el impacto del mapa hasta el requisito sin perderse. A cada uno le pusimos al lado la regla de negocio del modelo de dominio que lo sostiene. Eso vino de la mentoria del 15 de agosto, cuando el profe nos mostro que nos faltaban las combinaciones unicas en casi todas las entidades (por ejemplo, que una region no se repita dentro del mismo pais); varias de esas reglas terminaron siendo la fuente de un requisito, como pasa con REQ-IDIOMA-002. Los no funcionales fueron creciendo con el proyecto: RNF-010 entro cuando trabajamos la voz con emocion y RNF-011 cuando montamos el escaneo de dependencias con Trivy en noviembre. Lo que dejamos fuera del alcance esta al final, con la razon, para que no parezca un olvido.
+
 ## 1. Actores
 
 | Actor | Descripcion | Necesita cuenta |
@@ -17,6 +21,8 @@ Resumen: 26 requisitos funcionales, 11 requisitos no funcionales y 8 drivers de 
 ## 2. Requisitos funcionales
 
 Ordenados por prioridad (1 = mas valor), el mismo orden de los sprints.
+
+La tabla sigue el mismo orden de prioridad de los sprints, asi que lo primero que se lee es lo que mas valor le da al usuario (traducir) y lo ultimo lo que es de apoyo (administrar idiomas, eliminar la cuenta). La columna "Regla o fuente" dice de donde sale cada requisito: una regla del modelo de dominio, una ley o una decision nuestra.
 
 | Prio | ID | Requisito | Historia | Epica | Sprint | Regla o fuente |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -48,6 +54,8 @@ Ordenados por prioridad (1 = mas valor), el mismo orden de los sprints.
 | 26 | REQ-USR-005 | El sistema debe eliminar la cuenta y todos sus datos cuando el usuario lo pida y confirme con su contrasena. | HU0026 | Cuenta de usuario | 3 | Ley 1581 (derecho al olvido) |
 
 ## 3. Requisitos no funcionales
+
+Los no funcionales los escribimos con un criterio que se pueda medir y con la forma de verificarlo, porque una cosa es decir "rapido" y otra es decir "3 segundos o menos en el 95 % de los casos". Cada uno apunta a un driver de arquitectura, que es por donde se conectan con las decisiones (ADR). Algunos todavia no tienen su medicion final con el motor de produccion; eso lo dejamos dicho en el plan de liberaciones.
 
 | ID | Atributo de calidad | Requisito y criterio medible | Driver | Como se verifica |
 | --- | --- | --- | --- | --- |
