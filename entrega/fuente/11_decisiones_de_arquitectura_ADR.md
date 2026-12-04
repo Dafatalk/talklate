@@ -47,7 +47,7 @@ Hay patrones del catalogo que **no** usamos, y conviene decir por que: Database 
 Somos dos desarrollando, la app tiene que servir en iOS y en Android, y el template de interfaz que compramos (Luna) ya venia hecho en Expo.
 
 ### Decision
-Expo con React Native, expo-router para la navegacion y NativeWind (Tailwind) para los estilos. Empezamos con el SDK 54 y el 15/10/2026 pasamos al SDK 57 para que la app abriera en la version actual de Expo Go (PR #31). La misma base de codigo corre en web, y eso nos deja probar sin celular.
+Expo con React Native, expo-router para la navegacion y NativeWind (Tailwind) para los estilos. Empezamos con el SDK 54 y el 15/10/2026 pasamos al SDK 57 para que la app abriera en la version actual de Expo Go (PR #31); despues, con la rama del glosario cultural que integramos el 05/11/2026, pasamos al SDK 58. La misma base de codigo corre en web, y eso nos deja probar sin celular.
 
 ### Alternativas que comparamos
 - **Flutter:** una sola base de codigo tambien, pero obliga a aprender Dart y no aprovecha el template ya comprado.
@@ -71,7 +71,7 @@ Monolito modular en Node.js 22 con Express: rutas por recurso y reglas separadas
 - **Microservicios** (traduccion aparte): el catalogo los reserva para despliegue y escalado independientes; aqui solo agregan complejidad.
 - **WebSocket o streaming:** el catalogo lo menciona para tiempo real estricto; como la traduccion es por turno (documento 1, Vision y contexto), REST basta. Si se pasa a traduccion simultanea, se revisa.
 - **Python (FastAPI):** buena opcion para IA, pero agrega otro lenguaje; la IA se consume por HTTP (Ollama, Anthropic), no se entrena aqui.
-- **Java (Spring Boot):** robusto, pero mucho mas pesado para este alcance.
+- **Java (Spring Boot):** muy maduro, pero mucho mas pesado para este alcance.
 
 ### Consecuencias
 Un solo lenguaje en todo el proyecto. Si crece, el modulo de traduccion se puede separar sin cambiar el contrato de la API.
@@ -272,7 +272,7 @@ Lo que aprendimos: una base menos conocida se puede defender si el riesgo esta c
 ### Evaluacion frente a PostgreSQL
 Comparamos SurrealDB con PostgreSQL contra lo que pide TalkLate y elegimos **SurrealDB** por estas razones:
 
-1. **El dominio es una cadena de relaciones y SurrealDB las guarda como enlaces nativos.** La conversacion tiene idiomas, cada idioma de la conversacion tiene mensajes originales, cada original tiene su traduccion y cada traduccion puede tener reportes. Cada campo `record<...>` apunta directo al registro relacionado, y una consulta lo recorre sin JOIN. Ejemplo real del adaptador: para saber si una traduccion es del usuario se escribe `mensaje_original.lenguaje_conversacion.conversacion.usuario = $usuario` en una sola expresion (REQ-CONV-007, REQ-REP-001).
+1. **El dominio es una cadena de relaciones y SurrealDB las guarda como enlaces nativos.** La conversacion tiene idiomas, cada idioma de la conversacion tiene mensajes originales, cada original tiene su traduccion y cada traduccion puede tener reportes. Cada campo `record<...>` apunta directo al registro relacionado, y una consulta lo recorre sin JOIN. Ejemplo real del adaptador: para saber si una traduccion es del usuario se escribe `original_message.conversation_language.conversation.user = $usuario` en una sola expresion (REQ-CONV-007, REQ-REP-001).
 2. **Las reglas del dominio tambien viven en la base (defensa en profundidad).** El esquema es SCHEMAFULL: las combinaciones unicas del modelo de datos son indices `UNIQUE` (correo, nombre y codigo de idioma, region dentro del pais, un reporte por traduccion y usuario); los valores permitidos son `ASSERT` (rol, estado del reporte, remitente, estado de entrega); y hay validaciones de formato y longitud (correo con `string::is_email`, nombre de conversacion de 3 a 80 caracteres). Si un error en la API dejara pasar un dato invalido, la base lo rechaza.
 3. **Es multimodelo, y eso encaja con lo que viene sin agregar otra base.** Los reportes son dinamicos (sin estructura fija): SurrealDB admite campos flexibles junto a tablas estrictas. La evolucion prevista, usar los reportes y un glosario de modismos para mejorar la traduccion, puede apoyarse en sus indices vectoriales (HNSW) y en relaciones de grafo (`RELATE`) para equivalencias entre regiones, todo en la misma base.
 4. **Gestionada y con control de acceso fino.** SurrealDB Cloud nos evita instalar y operar un servidor de base de datos, algo que pesa en un equipo de dos. Permite crear usuarios con permisos limitados a un namespace o a una base; el backend usa un usuario de base propio, limitado a `talklate/app`, y no el root (minimo privilegio, ADR-010).
@@ -284,7 +284,7 @@ Comparamos SurrealDB con PostgreSQL contra lo que pide TalkLate y elegimos **Sur
 - No hay consultas preparadas como en SQL: el adaptador nunca concatena texto del usuario; todo valor pasa por `lit`/`rid` y hay pruebas de inyeccion (comillas, saltos de linea, `"; DELETE ...`).
 - Las consultas que recorren enlaces no usan indices: las revisamos con mas datos y agregamos indices donde haga falta.
 
-**En una frase (para la sustentacion):** "Elegimos SurrealDB porque nuestro dominio es una cadena de relaciones (conversacion, mensajes, traducciones, reportes) que guarda como enlaces nativos, porque nos deja poner las reglas del dominio en el propio esquema y porque, al ser multimodelo, soporta lo que viene (reportes flexibles, busqueda vectorial de modismos) sin agregar otra base. Su riesgo, ser una tecnologia mas joven, lo controlamos con la arquitectura hexagonal: la base esta detras de un puerto y se puede cambiar sin tocar las reglas."
+**En una frase (para la sustentacion):** "Elegimos SurrealDB porque nuestro dominio es una cadena de relaciones (conversacion, mensajes, traducciones, reportes) que guarda como enlaces nativos, porque nos deja poner las reglas del dominio en el propio esquema y porque, al ser multimodelo, soporta lo que viene (reportes flexibles, busqueda vectorial de modismos) sin agregar otra base. Ademas trae herramientas que nos facilitaron el trabajo (servidor MCP y Surrealist) y su capa gestionada cuesta menos, con un rendimiento equivalente para nuestro volumen. Su riesgo, ser una tecnologia mas joven, lo controlamos con la arquitectura hexagonal: la base esta detras de un puerto y se puede cambiar sin tocar las reglas."
 
 ### Esquema e instancia
 - **Esquema en ingles:** las tablas y campos de SurrealDB estan en ingles (`user`, `conversation`, `original_message`, `translated_message`...), alineados con el modelo de dominio en ingles. Es una excepcion a ADR-009 solo para la base: la API, el codigo y los valores de los enumerados (`origen`/`destino`, `abierto`...) siguen en espanol, y el adaptador (`src/adaptadores/persistencia/surreal/repositorio.js`) traduce los nombres en cada consulta.
@@ -301,7 +301,7 @@ La revision de la arquitectura del 22/10 confirmo que el monolito modular era la
 Organizar la API en capas de **puertos y adaptadores** (Alistair Cockburn), sin cambiar su contrato:
 - **Dominio** (`src/dominio`): validaciones, errores de negocio, analisis de texto, prosodia de la voz y expresion de cada tono. No depende de nada externo.
 - **Aplicacion** (`src/aplicacion`): un caso de uso por epica (cuentas, sesiones, conversaciones, traduccion, voz, catalogo, reportes). Solo importa el dominio y los puertos.
-- **Puertos** (`src/puertos`): contratos `Repositorio`, `MotorTraduccion`, `Transcriptor`, `Sintetizador`, `Notificador`, `Cifrador`, `Hasheador` y `FirmadorTokens`, verificados al arrancar.
+- **Puertos** (`src/puertos`): contratos `Repositorio`, `MotorTraduccion`, `Transcriptor`, `Sintetizador`, `Notificador`, `Cifrador`, `Hasheador` y `FirmadorTokens`, verificados al arrancar (`DetectorGenero` se sumo despues con ADR-019, y son 9 puertos).
 - **Adaptadores** (`src/adaptadores`): de entrada, HTTP con Express; de salida, SurrealDB y SQLite, Claude (Vertex), Qwen y reglas, Whisper, ElevenLabs, Azure y OpenAI, detector de genero, correo y AES-GCM.
 - **Composicion** (`src/composicion.js`): unico lugar que conoce los adaptadores concretos; los elige segun el entorno y arma los casos de uso.
 

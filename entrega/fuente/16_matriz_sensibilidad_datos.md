@@ -45,8 +45,8 @@ Clasificaciones: **Publico**, **Interno** (solo usuarios autenticados), **Confid
 
 Los datos se conservan mientras la cuenta exista. La persona puede borrar conversaciones o su cuenta completa en cualquier momento (derecho al olvido). Los tokens revocados y vencidos se limpian automaticamente.
 
-## Controles de infraestructura en produccion
+## Pendiente para produccion
 
 - TLS (HTTPS) en todos los tramos.
 - Cifrado de la base y de los respaldos por el proveedor (SurrealDB Cloud).
-- Proveedor de correo conectado al puerto `Notificador` para el codigo de recuperacion.
+- Servicio de correo real conectado al puerto `Notificador` para el codigo de recuperacion (hoy no hay servicio de correo: en desarrollo el adaptador `adaptadores/correo/consola.js` devuelve el codigo en la respuesta para poder probar).

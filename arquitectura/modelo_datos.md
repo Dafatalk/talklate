@@ -1,8 +1,8 @@
 # Modelo de Datos - TalkLate
 
-**Fase 3 · Arquitectura de Software & Base de Datos**
+**Fase 3 - Arquitectura de software y base de datos**
 
-**Estado:** las combinaciones unicas son una propuesta por entidad, pendiente de validar con el profesor Farid. Alineado con la base de datos (`backend/src/adaptadores/persistencia/sqlite/esquema.js`) desde el 14/10/2026: ver "Correspondencia con la base de datos" al final.
+**Estado:** las combinaciones unicas las revisamos con el profesor Farid el 02/12/2026 y nos pidio ajustarlas; mientras tanto ya estan implementadas como indices `UNIQUE` en el esquema de SurrealDB (`backend/db/surreal/schema.surql`). El esquema de SQLite (`backend/src/adaptadores/persistencia/sqlite/esquema.js`), que solo se usa en pruebas, sigue el mismo modelo desde el 14/10/2026: ver "Correspondencia con la base de datos" al final.
 
 Cada entidad documenta sus atributos, sus reglas de negocio y sus **combinaciones unicas** (restricciones de unicidad simples o compuestas). La explicacion completa del profesor sobre las combinaciones unicas, con el ejemplo de Pais y Departamento, esta en `seguimiento/records/2026-08-15-mentoria.md`.
 
@@ -34,54 +34,54 @@ Diagrama editable de referencia: [`diagramas/modelo_dominio.drawio`](diagramas/m
 
 ## Objetos de dominio
 
-| Objeto de dominio | Descripción |
+| Objeto de dominio | Descripcion |
 | --- | --- |
-| Usuario | Entidad que define a un usuario registrado en la aplicación, guardando de él sus datos personales y de interés. |
-| Conversación | Entidad que representa una sesión de comunicación entre usuarios, conteniendo múltiples mensajes intercambiados a través de un canal específico. |
-| Lenguaje | Entidad que representa un idioma disponible en el sistema para traducción y comunicación. |
-| LenguajePorConversación | Entidad de relación que almacena las configuraciones de idioma específicas para cada conversación individual. |
-| MensajeOriginal | Entidad que almacena el contenido original del mensaje antes de cualquier procesamiento o traducción. |
+| Usuario | Entidad que define a un usuario registrado en la aplicacion, guardando de el sus datos personales y de interes. |
+| Conversacion | Entidad que representa una sesion de comunicacion entre usuarios, conteniendo multiples mensajes intercambiados a traves de un canal especifico. |
+| Lenguaje | Entidad que representa un idioma disponible en el sistema para traduccion y comunicacion. |
+| LenguajePorConversacion | Entidad de relacion que almacena las configuraciones de idioma especificas para cada conversacion individual. |
+| MensajeOriginal | Entidad que almacena el contenido original del mensaje antes de cualquier procesamiento o traduccion. |
 | MensajeDestino | Entidad que almacena el mensaje procesado/traducido listo para ser entregado al destinatario en su idioma preferido. |
-| Canal | Entidad que define el medio a través del cual se transmiten los mensajes. |
-| Entonación | Entidad que define el tono o estilo comunicativo a aplicar en los mensajes (formal, informal, técnico, etc.). |
-| Región | Entidad que representa una región geográfica que puede influir en variaciones dialectales y culturales del lenguaje. |
-| País | Entidad que representa un país específico, utilizado para contexto geográfico y configuraciones regionales. |
+| Canal | Entidad que define el medio a traves del cual se transmiten los mensajes. |
+| Entonacion | Entidad que define el tono o estilo comunicativo a aplicar en los mensajes (formal, informal, tecnico, etc.). |
+| Region | Entidad que representa una region geografica que puede influir en variaciones dialectales y culturales del lenguaje. |
+| Pais | Entidad que representa un pais especifico, utilizado para contexto geografico y configuraciones regionales. |
 
 ---
 
 ## Usuario
 
-**Combinaciones unicas (propuesta, validar con Farid):**
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):**
 
 | N. | Tipo | Atributos | Por que |
 | --- | --- | --- | --- |
 | 1 | Simple | correo | Usuario-RN-1: no puede haber dos cuentas con el mismo correo. |
 
-| Atributo | Tipo | Longitud | Obligatorio | Sensible | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Sensible | Descripcion |
 | --- | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | No | Identifica de manera única a un usuario. Autogenerado. |
-| nombre | Alfanumérico | 1–50 | Sí | No | Nombre del usuario. |
-| apellido | Alfanumérico | 1–50 | Sí | No | Apellido del usuario. |
-| correo | Alfanumérico | 5–320 | Sí | **Sí** | Correo electrónico, usado para contacto privado y seguridad. |
-| fechaNacimiento | Fecha | - | Sí | **Sí** | Fecha de nacimiento; no puede ser mayor a la actual. |
-| contrasena | Alfanumérico (hash bcrypt) | 60 | Sí | **Sí** | Solo se guarda el hash (Usuario-RN-4); nunca se devuelve ni se registra. |
-| rol | Alfanumérico | 5–7 | Sí | No | `cliente` (por defecto) o `admin`. Lo asigna el sistema. |
-| consentimientoDatos | Fecha y tiempo | - | Sí | **Sí** | Cuándo aceptó la política de tratamiento de datos (Ley 1581 de 2012). |
+| identificador | Alfanumerico (UUID) | 36 | Si | No | Identifica de manera unica a un usuario. Autogenerado. |
+| nombre | Alfanumerico | 1-50 | Si | No | Nombre del usuario. |
+| apellido | Alfanumerico | 1-50 | Si | No | Apellido del usuario. |
+| correo | Alfanumerico | 5-320 | Si | **Si** | Correo electronico, usado para contacto privado y seguridad. |
+| fechaNacimiento | Fecha | - | Si | **Si** | Fecha de nacimiento; no puede ser mayor a la actual. |
+| contrasena | Alfanumerico (hash bcrypt) | 60 | Si | **Si** | Solo se guarda el hash (Usuario-RN-4); nunca se devuelve ni se registra. |
+| rol | Alfanumerico | 5-7 | Si | No | `cliente` (por defecto) o `admin`. Lo asigna el sistema. |
+| consentimientoDatos | Fecha y tiempo | - | Si | **Si** | Cuando acepto la politica de tratamiento de datos (Ley 1581 de 2012). |
 
 ### Responsabilidades y reglas de negocio
 
-| Responsabilidad | Entrada | Salida | Regla | Descripción | Excepción | Respuesta al usuario |
+| Responsabilidad | Entrada | Salida | Regla | Descripcion | Excepcion | Respuesta al usuario |
 | --- | --- | --- | --- | --- | --- | --- |
-| Registrar Usuario | identificador, nombre, apellido, correo, fecha de nacimiento | estado, mensaje | Usuario-RN-1 | Verificar que el correo no esté asociado previamente a una cuenta activa. | Ya existe un usuario con el mismo correo | "El correo electrónico ingresado ya está registrado en TalkLate. Por favor inicie sesión." |
-| Registrar Usuario | | | Usuario-RN-2 | La edad calculada desde la fecha de nacimiento debe ser ≥ 13 años. | Usuario menor de 13 años | "Lo sentimos, debes ser mayor de 13 años para crear una cuenta." |
-| Registrar Usuario | | | Usuario-RN-3 | El correo debe cumplir el formato estándar (usuario@dominio.com). | Formato inválido | "El formato del correo es inválido. Por favor revíselo." |
-| Registrar Usuario | | | Usuario-RN-4 | La contraseña debe tener mínimo 8 caracteres, incluyendo mayúscula, número y carácter especial. | Contraseña débil | "La contraseña es débil. Debe tener al menos 8 caracteres, números y símbolos." |
-| Iniciar sesión | correo, contraseña | estado, mensaje, token | Usuario-RN-5 | Verificar que el correo exista y la contraseña coincida. | Credenciales incorrectas | "Usuario o contraseña incorrectos. Por favor verifique sus credenciales." |
-| Solicitar Recuperación de contraseña | correo | estado, mensaje | Usuario-RN-6 | Buscar cuenta activa vinculada al correo. | Correo no registrado | "No encontramos una cuenta asociada a este correo electrónico." |
-| Solicitar Recuperación de contraseña | | | Usuario-RN-7 | Verificar envío exitoso del correo con el código. | Fallo en servicio de mensajería | "Ocurrió un error al enviar el código. Por favor intente nuevamente más tarde." |
-| Restablecer Contraseña | correo, código, nueva contraseña | estado, mensaje | Usuario-RN-8 | El código debe coincidir con el generado y no haber expirado (ej. 15 min). | Código incorrecto/expirado | "El código de verificación es inválido o ha expirado. Solicite uno nuevo." |
-| Restablecer Contraseña | | | Usuario-RN-9 | La nueva contraseña debe cumplir las mismas políticas que Usuario-RN-4. | Contraseña no válida | "La nueva contraseña no es segura. Use al menos 8 caracteres, números y símbolos." |
-| Cerrar Sesión | - | estado, mensaje | Usuario-RN-10 | El token de autenticación debe ser válido, no expirado y corresponder a una sesión activa. | Sesión inactiva | "La sesión ya ha expirado o no es válida." |
+| Registrar Usuario | identificador, nombre, apellido, correo, fecha de nacimiento | estado, mensaje | Usuario-RN-1 | Verificar que el correo no este asociado previamente a una cuenta activa. | Ya existe un usuario con el mismo correo | "El correo electronico ingresado ya esta registrado en TalkLate. Por favor inicie sesion." |
+| Registrar Usuario | | | Usuario-RN-2 | La edad calculada desde la fecha de nacimiento debe ser ≥ 13 anos. | Usuario menor de 13 anos | "Lo sentimos, debes ser mayor de 13 anos para crear una cuenta." |
+| Registrar Usuario | | | Usuario-RN-3 | El correo debe cumplir el formato estandar (usuario@dominio.com). | Formato invalido | "El formato del correo es invalido. Por favor reviselo." |
+| Registrar Usuario | | | Usuario-RN-4 | La contrasena debe tener minimo 8 caracteres, incluyendo mayuscula, numero y caracter especial. | Contrasena debil | "La contrasena es debil. Debe tener al menos 8 caracteres, numeros y simbolos." |
+| Iniciar sesion | correo, contrasena | estado, mensaje, token | Usuario-RN-5 | Verificar que el correo exista y la contrasena coincida. | Credenciales incorrectas | "Usuario o contrasena incorrectos. Por favor verifique sus credenciales." |
+| Solicitar Recuperacion de contrasena | correo | estado, mensaje | Usuario-RN-6 | Buscar cuenta activa vinculada al correo. | Correo no registrado | "No encontramos una cuenta asociada a este correo electronico." |
+| Solicitar Recuperacion de contrasena | | | Usuario-RN-7 | Verificar envio exitoso del correo con el codigo. | Fallo en servicio de mensajeria | "Ocurrio un error al enviar el codigo. Por favor intente nuevamente mas tarde." |
+| Restablecer Contrasena | correo, codigo, nueva contrasena | estado, mensaje | Usuario-RN-8 | El codigo debe coincidir con el generado y no haber expirado (ej. 15 min). | Codigo incorrecto/expirado | "El codigo de verificacion es invalido o ha expirado. Solicite uno nuevo." |
+| Restablecer Contrasena | | | Usuario-RN-9 | La nueva contrasena debe cumplir las mismas politicas que Usuario-RN-4. | Contrasena no valida | "La nueva contrasena no es segura. Use al menos 8 caracteres, numeros y simbolos." |
+| Cerrar Sesion | - | estado, mensaje | Usuario-RN-10 | El token de autenticacion debe ser valido, no expirado y corresponder a una sesion activa. | Sesion inactiva | "La sesion ya ha expirado o no es valida." |
 
 ### Datos simulados (muestra)
 
@@ -92,49 +92,49 @@ Diagrama editable de referencia: [`diagramas/modelo_dominio.drawio`](diagramas/m
 
 ---
 
-## Conversación
+## Conversacion
 
-**Combinaciones unicas (propuesta, validar con Farid):** ninguna. El nombre tiene valor por defecto "Nueva Conversacion", asi que se repite. El identificador no cuenta porque ya es unico.
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):** ninguna. El nombre tiene valor por defecto "Nueva Conversacion", asi que se repite. El identificador no cuenta porque ya es unico.
 
-| Atributo | Tipo | Longitud | Obligatorio | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | Autogenerado. |
-| nombre | Alfanumérico | 3–80 | Sí | Default "Nueva Conversación"; no puede contener caracteres especiales o palabras ofensivas (Conversacion-RN-4). No se puede modificar el identificador (Conversacion-RN-5). |
-| fecha y hora de inicio | Fecha y tiempo | - | Sí | Autogenerado. |
-| usuario | Referencia a Usuario | - | Sí | Usuario que crea la conversación. |
-| lenguajePorConversacion | Referencia a LenguajePorConversacion | - | Sí | Configuración de idiomas de la conversación. |
+| identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
+| nombre | Alfanumerico | 3-80 | Si | Default "Nueva Conversacion"; no puede contener caracteres especiales o palabras ofensivas (Conversacion-RN-4). No se puede modificar el identificador (Conversacion-RN-5). |
+| fecha y hora de inicio | Fecha y tiempo | - | Si | Autogenerado. |
+| usuario | Referencia a Usuario | - | Si | Usuario que crea la conversacion. |
+| lenguajePorConversacion | Referencia a LenguajePorConversacion | - | Si | Configuracion de idiomas de la conversacion. |
 
 ### Reglas de negocio
 
-| Regla | Descripción |
+| Regla | Descripcion |
 | --- | --- |
-| Conversacion-RN-1 | Una conversación debe tener definido un idioma destino antes de iniciar la traducción; la Región seleccionada debe ser válida para el Lenguaje elegido. |
-| Conversacion-RN-2 | El idioma origen se detecta automáticamente con el primer mensaje (de voz o de texto) y no puede cambiar durante esa conversación. |
-| Conversacion-RN-3 | Los pares de idiomas origen-destino deben estar soportados por el sistema antes de iniciar la conversación. |
-| Conversacion-RN-4 | El nombre de la conversación no puede contener caracteres especiales o palabras ofensivas. |
+| Conversacion-RN-1 | Una conversacion debe tener definido un idioma destino antes de iniciar la traduccion; la Region seleccionada debe ser valida para el Lenguaje elegido. |
+| Conversacion-RN-2 | El idioma origen se detecta automaticamente con el primer mensaje (de voz o de texto) y no puede cambiar durante esa conversacion. |
+| Conversacion-RN-3 | Los pares de idiomas origen-destino deben estar soportados por el sistema antes de iniciar la conversacion. |
+| Conversacion-RN-4 | El nombre de la conversacion no puede contener caracteres especiales o palabras ofensivas. |
 | Conversacion-RN-5 | No se puede modificar el identificador. |
 
 ### Responsabilidades
 
-| Responsabilidad | Entrada | Salida | Descripción |
+| Responsabilidad | Entrada | Salida | Descripcion |
 | --- | --- | --- | --- |
-| Configurar Parámetros de Traducción | Lenguaje, Región | estado, mensaje | Establece el contexto antes de enviar mensajes; idioma y región destino obligatorios, origen opcional. |
-| Traducir Mensaje | MensajeOriginal | estado, mensaje, MensajeDestino | Funcionalidad principal: recibe el mensaje (audio o texto), detecta origen si falta, procesa modismos/contexto emocional y genera el MensajeDestino por el mismo canal de entrada. Valida formato de audio compatible (mp3, wav, m4a), no vacío, dentro de límites de duración. |
-| Consultar historial de conversaciones | identificador | Lista\<Conversacion\> | Recupera mensajes origen y destino vinculados al ID de conversación. |
-| Registrar / Eliminar / Consultar Conversación | - | - | CRUD estándar sobre la entidad. |
+| Configurar Parametros de Traduccion | Lenguaje, Region | estado, mensaje | Establece el contexto antes de enviar mensajes; idioma y region destino obligatorios, origen opcional. |
+| Traducir Mensaje | MensajeOriginal | estado, mensaje, MensajeDestino | Funcionalidad principal: recibe el mensaje (audio o texto), detecta origen si falta, procesa modismos/contexto emocional y genera el MensajeDestino por el mismo canal de entrada. Valida formato de audio compatible (mp3, wav, m4a), no vacio, dentro de limites de duracion. |
+| Consultar historial de conversaciones | identificador | Lista\<Conversacion\> | Recupera mensajes origen y destino vinculados al ID de conversacion. |
+| Registrar / Eliminar / Consultar Conversacion | - | - | CRUD estandar sobre la entidad. |
 
 ### Datos simulados (muestra)
 
-| Identificador | Nombre | Usuario | Lenguaje por conversación |
+| Identificador | Nombre | Usuario | Lenguaje por conversacion |
 | --- | --- | --- | --- |
-| 1520f08a-... | Conversación 1 | Julian David | LC1 |
-| cbe289b6-... | Conversación 2 | Diego Alejandro | LC2 |
+| 1520f08a-... | Conversacion 1 | Julian David | LC1 |
+| cbe289b6-... | Conversacion 2 | Diego Alejandro | LC2 |
 
 ---
 
 ## Lenguaje
 
-**Combinaciones unicas (propuesta, validar con Farid):**
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):**
 
 | N. | Tipo | Atributos | Por que |
 | --- | --- | --- | --- |
@@ -143,46 +143,46 @@ Diagrama editable de referencia: [`diagramas/modelo_dominio.drawio`](diagramas/m
 
 Como la region ya no es un atributo del lenguaje sino una relacion muchos a muchos (`LenguajeRegion`), el nombre del lenguaje si puede ser unico: "Espanol" existe una vez y se relaciona con Antioquia, Bogota, Madrid, etc. Decision registrada en ADR-008.
 
-| Atributo | Tipo | Longitud | Obligatorio | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | Autogenerado. |
-| nombre | Alfanumérico | 1–50 | Sí | Nombre del idioma. No puede repetirse. |
-| regiones | Referencia a Región (varias) | - | No | Regiones donde se habla el lenguaje (relación muchos a muchos `LenguajeRegion`, ver abajo). |
-| codigo | Alfanumérico | 2–5 | Sí | Formato ISO 639-1 / 639-2 (es, en, fr, etc.). |
-| activo | Lógico | - | Sí | Indica si el idioma está disponible para traducción. Default `false`. |
+| identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
+| nombre | Alfanumerico | 1-50 | Si | Nombre del idioma. No puede repetirse. |
+| regiones | Referencia a Region (varias) | - | No | Regiones donde se habla el lenguaje (relacion muchos a muchos `LenguajeRegion`, ver abajo). |
+| codigo | Alfanumerico | 2-5 | Si | Formato ISO 639-1 / 639-2 (es, en, fr, etc.). |
+| activo | Logico | - | Si | Indica si el idioma esta disponible para traduccion. Default `false`. |
 
 ### Reglas de negocio y responsabilidades
 
-| Responsabilidad | Regla | Descripción |
+| Responsabilidad | Regla | Descripcion |
 | --- | --- | --- |
 | Listar lenguajes disponibles | - | El nombre de un lenguaje no puede repetirse; no pueden existir dos lenguajes con identificadores iguales. |
-| Generar reporte de mala traducción | - | Permite reportar una mala traducción del modelo, promoviendo su mejora. |
+| Generar reporte de mala traduccion | - | Permite reportar una mala traduccion del modelo, promoviendo su mejora. |
 
 ### Datos simulados (muestra)
 
-| Nombre | Región |
+| Nombre | Region |
 | --- | --- |
-| Español | Antioquia |
-| Inglés | California |
-| Francés | Paris |
-| Portugués | Rio de Janeiro |
+| Espanol | Antioquia |
+| Ingles | California |
+| Frances | Paris |
+| Portugues | Rio de Janeiro |
 
 ---
 
-## LenguajePorConversación
+## LenguajePorConversacion
 
-**Combinaciones unicas (propuesta, validar con Farid):**
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):**
 
 | N. | Tipo | Atributos | Por que |
 | --- | --- | --- | --- |
 | 1 | Compuesta | conversacion + lenguaje | Un mismo lenguaje no puede estar dos veces en la misma conversacion. |
 
-| Atributo | Tipo | Longitud | Obligatorio | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | Autogenerado. |
-| nombre | Alfanumérico | 3–5 | Sí | Autogenerado y calculado, formato `LC{n}` incrementado por registro. |
-| conversacion | Referencia a Conversación | - | Sí | Conversación a la que pertenece el lenguaje. |
-| lenguaje | Referencia a Lenguaje | - | Sí | Lenguaje en el que está dada la conversación. |
+| identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
+| nombre | Alfanumerico | 3-5 | Si | Autogenerado y calculado, formato `LC{n}` incrementado por registro. |
+| conversacion | Referencia a Conversacion | - | Si | Conversacion a la que pertenece el lenguaje. |
+| lenguaje | Referencia a Lenguaje | - | Si | Lenguaje en el que esta dada la conversacion. |
 
 ### Reglas de negocio
 
@@ -191,29 +191,29 @@ iguales.
 
 ### Datos simulados (muestra)
 
-| Nombre | Conversación | Lenguaje |
+| Nombre | Conversacion | Lenguaje |
 | --- | --- | --- |
-| LC1 | Conversación 1 | Español |
-| LC2 | Conversación 1 | Inglés |
+| LC1 | Conversacion 1 | Espanol |
+| LC2 | Conversacion 1 | Ingles |
 
 ---
 
 ## MensajeOriginal
 
-**Combinaciones unicas (propuesta, validar con Farid):** ninguna. Dos mensajes pueden tener el mismo contenido ("Hola") en la misma conversacion.
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):** ninguna. Dos mensajes pueden tener el mismo contenido ("Hola") en la misma conversacion.
 
-| Atributo | Tipo | Longitud | Obligatorio | Sensible | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Sensible | Descripcion |
 | --- | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | No | Autogenerado. |
-| contenido | Texto | 1–5000 | Sí | **Sí** | Contenido textual del mensaje en su idioma original; no puede ser solo espacios. |
-| fechaCreacion | Fecha | - | Sí | No | Autogenerado, no mayor a la actual. |
-| lenguajeConversacion | Referencia a LenguajePorConversacion | - | Sí | Lenguaje en el que fue expresado el mensaje. |
-| canal | Referencia a Canal | - | Sí | Canal por el cual se transmite el mensaje. |
-| entonación | Referencia a Entonación | - | Sí | Entonación con la que se dio el mensaje. |
+| identificador | Alfanumerico (UUID) | 36 | Si | No | Autogenerado. |
+| contenido | Texto | 1-5000 | Si | **Si** | Contenido textual del mensaje en su idioma original; no puede ser solo espacios. |
+| fechaCreacion | Fecha | - | Si | No | Autogenerado, no mayor a la actual. |
+| lenguajeConversacion | Referencia a LenguajePorConversacion | - | Si | Lenguaje en el que fue expresado el mensaje. |
+| canal | Referencia a Canal | - | Si | Canal por el cual se transmite el mensaje. |
+| entonacion | Referencia a Entonacion | - | Si | Entonacion con la que se dio el mensaje. |
 
 ### Datos simulados (muestra)
 
-| LenguajeConversación | Canal | Contenido | Entonación |
+| LenguajeConversacion | Canal | Contenido | Entonacion |
 | --- | --- | --- | --- |
 | LC1 | Voz | "Hay que ponerse las pilas con el trabajo" | Preocupado |
 | LC2 | Voz | "Let's start now" | Neutral |
@@ -222,23 +222,23 @@ iguales.
 
 ## MensajeDestino
 
-**Combinaciones unicas (propuesta, validar con Farid):** ninguna por ahora. Si se decide que un mensaje original tiene una sola traduccion por lenguaje, seria (mensajeOriginal + lenguajeConversacion).
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):** ninguna por ahora. Si se decide que un mensaje original tiene una sola traduccion por lenguaje, seria (mensajeOriginal + lenguajeConversacion).
 
-| Atributo | Tipo | Longitud | Obligatorio | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | Autogenerado. |
-| mensajeOriginal | Referencia a MensajeOriginal | - | Sí | Mensaje del que sale esta traducción. |
-| contenidoTraducido | Texto (cifrado) | 1–5000 | Sí | Contenido del mensaje traducido; se guarda cifrado (AES-256-GCM). |
-| notaCultural | Texto | 0–2000 | No | Explicación del modismo adaptado, si lo hubo. |
-| aproximada | Lógico | - | Sí | Verdadero si quedaron palabras sin traducir. |
-| motor | Alfanumérico | 1–60 | Sí | Motor que tradujo (`qwen:...`, `claude:...` o `local`). |
-| fechaCreacion | Fecha | - | Sí | Autogenerado, no mayor a la actual. |
-| estadoEntrega | Alfanumérico | 1–15 | Sí | Valores: `Pendiente` (default), `Enviado`, `Entregado`, `Fallido`. |
-| lenguajeConversacion | Referencia a LenguajePorConversacion | - | Sí | Lenguaje al que se tradujo el mensaje. |
+| identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
+| mensajeOriginal | Referencia a MensajeOriginal | - | Si | Mensaje del que sale esta traduccion. |
+| contenidoTraducido | Texto (cifrado) | 1-5000 | Si | Contenido del mensaje traducido; se guarda cifrado (AES-256-GCM). |
+| notaCultural | Texto | 0-2000 | No | Explicacion del modismo adaptado, si lo hubo. |
+| aproximada | Logico | - | Si | Verdadero si quedaron palabras sin traducir. |
+| motor | Alfanumerico | 1-60 | Si | Motor que tradujo (`qwen:...`, `claude:...` o `local`). |
+| fechaCreacion | Fecha | - | Si | Autogenerado, no mayor a la actual. |
+| estadoEntrega | Alfanumerico | 1-15 | Si | Valores: `Pendiente` (default), `Enviado`, `Entregado`, `Fallido`. |
+| lenguajeConversacion | Referencia a LenguajePorConversacion | - | Si | Lenguaje al que se tradujo el mensaje. |
 
 ### Datos simulados (muestra)
 
-| LenguajeConversación | Mensaje Original | Contenido Traducido |
+| LenguajeConversacion | Mensaje Original | Contenido Traducido |
 | --- | --- | --- |
 | LC2 | "Hay que ponerse las pilas con el trabajo" | "We need to get cracking on the work." |
 | LC1 | "Let's start now" | "Empecemos de una vez." |
@@ -247,23 +247,23 @@ iguales.
 
 ## Canal
 
-**Combinaciones unicas (propuesta, validar con Farid):**
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):**
 
 | N. | Tipo | Atributos | Por que |
 | --- | --- | --- | --- |
 | 1 | Simple | nombre | No puede haber dos canales llamados "Voz" o "Texto". |
 
-| Atributo | Tipo | Longitud | Obligatorio | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | Autogenerado. |
-| nombre | Alfanumérico | 3–50 | Sí | Nombre descriptivo del canal (ej. Texto, Voz). |
+| identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
+| nombre | Alfanumerico | 3-50 | Si | Nombre descriptivo del canal (ej. Texto, Voz). |
 
 ### Responsabilidades
 
 - Mostrar las opciones por las que se puede enviar o entregar un mensaje (cuadro de texto o
-  captura por voz) una vez configuradas las opciones de traducción.
-- Identificar el canal por el cual llegó cada mensaje (cada mensaje lleva su propio canal: la persona
-  puede alternar entre hablar y escribir dentro de la misma conversación).
+  captura por voz) una vez configuradas las opciones de traduccion.
+- Identificar el canal por el cual llego cada mensaje (cada mensaje lleva su propio canal: la persona
+  puede alternar entre hablar y escribir dentro de la misma conversacion).
 - Entregar el mensaje traducido aplicando el canal configurado.
 
 ### Datos simulados
@@ -275,19 +275,19 @@ iguales.
 
 ---
 
-## Entonación
+## Entonacion
 
-**Combinaciones unicas (propuesta, validar con Farid):**
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):**
 
 | N. | Tipo | Atributos | Por que |
 | --- | --- | --- | --- |
 | 1 | Simple | nombre | No puede haber dos entonaciones con el mismo nombre. |
 
-| Atributo | Tipo | Longitud | Obligatorio | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | Autogenerado. |
-| nombre | Alfanumérico | 3–30 | Sí | Nombre de la entonación. Catálogo inicial: Neutral, Amigable, Alegre, Preocupado, Enojado, Formal. |
-| activo | Booleano | - | Sí | Default `true`. Indica si está disponible para uso. |
+| identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
+| nombre | Alfanumerico | 3-30 | Si | Nombre de la entonacion. Catalogo inicial: Neutral, Amigable, Alegre, Preocupado, Enojado, Formal. |
+| activo | Booleano | - | Si | Default `true`. Indica si esta disponible para uso. |
 
 ### Responsabilidades
 
@@ -305,30 +305,30 @@ iguales.
 
 ---
 
-## Región
+## Region
 
-**Combinaciones unicas (propuesta, validar con Farid):**
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):**
 
 | N. | Tipo | Atributos | Por que |
 | --- | --- | --- | --- |
 | 1 | Compuesta | nombre + identificador de pais | El nombre de una region no se repite dentro del mismo pais (caso del ejemplo de Farid). Si puede repetirse en paises distintos. |
 
-| Atributo | Tipo | Longitud | Obligatorio | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | Autogenerado. |
-| nombre | Alfanumérico | 2–100 | Sí | Nombre de la región geográfica. |
-| identificador de País | Alfanumérico (UUID) | 36 | Sí | País al que pertenece la región. |
+| identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
+| nombre | Alfanumerico | 2-100 | Si | Nombre de la region geografica. |
+| identificador de Pais | Alfanumerico (UUID) | 36 | Si | Pais al que pertenece la region. |
 
 ### Responsabilidades
 
-- Listar regiones disponibles al configurar opciones de traducción.
-- Configurar región destino para la conversación.
-- Identificar automáticamente la región origen a partir del mensaje.
-- Aplicar matices culturales de la región destino al mensaje de forma automática.
+- Listar regiones disponibles al configurar opciones de traduccion.
+- Configurar region destino para la conversacion.
+- Identificar automaticamente la region origen a partir del mensaje.
+- Aplicar matices culturales de la region destino al mensaje de forma automatica.
 
 ### Datos simulados
 
-| Nombre | País |
+| Nombre | Pais |
 | --- | --- |
 | Antioquia | Colombia |
 | California | Estados Unidos |
@@ -337,24 +337,24 @@ iguales.
 
 ---
 
-## País
+## Pais
 
-**Combinaciones unicas (propuesta, validar con Farid):**
+**Combinaciones unicas (revisadas con el profesor el 02/12/2026, en ajuste):**
 
 | N. | Tipo | Atributos | Por que |
 | --- | --- | --- | --- |
 | 1 | Simple | nombre | No pueden existir dos paises con el mismo nombre. |
 | 2 | Simple | codigo | No debe repetirse el codigo del pais (ISO 3166-1). |
 
-| Atributo | Tipo | Longitud | Obligatorio | Descripción |
+| Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
-| identificador | Alfanumérico (UUID) | 36 | Sí | Autogenerado. |
-| nombre | Alfanumérico | 1–50 | Sí | Nombre del país. **Combinación única.** |
-| código | Alfanumérico | 2–5 | Sí | Formato ISO 3166-1 alfa-2 (CO, ES, MX, etc.). |
+| identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
+| nombre | Alfanumerico | 1-50 | Si | Nombre del pais. **Combinacion unica.** |
+| codigo | Alfanumerico | 2-5 | Si | Formato ISO 3166-1 alfa-2 (CO, ES, MX, etc.). |
 
 ### Responsabilidades
 
-- Identificar automáticamente el país al cual pertenece una región.
+- Identificar automaticamente el pais al cual pertenece una region.
 
 ### Datos simulados
 
@@ -367,40 +367,40 @@ iguales.
 
 ---
 
-## LenguajeRegion (relación)
+## LenguajeRegion (relacion)
 
-Relación muchos a muchos entre Lenguaje y Región: una región puede hablar varios idiomas (Texas: inglés y español) y un idioma se habla en varias regiones. Permite validar Conversacion-RN-1 ("la región seleccionada debe ser válida para el lenguaje elegido").
+Relacion muchos a muchos entre Lenguaje y Region: una region puede hablar varios idiomas (Texas: ingles y espanol) y un idioma se habla en varias regiones. Permite validar Conversacion-RN-1 ("la region seleccionada debe ser valida para el lenguaje elegido").
 
-**Combinación única:** compuesta (lenguaje + región).
+**Combinacion unica:** compuesta (lenguaje + region).
 
 ## Tablas de soporte (no son objetos de dominio)
 
-El mentor indicó que los reportes son dinámicos y no hacen parte del modelo de dominio inicial. Estas tablas existen solo para que el sistema funcione y se documentan para que el MER coincida con la base de datos (`backend/src/adaptadores/persistencia/sqlite/esquema.js`):
+El mentor indico que los reportes son dinamicos y no hacen parte del modelo de dominio inicial. Estas tablas existen solo para que el sistema funcione y se documentan para que el MER coincida con la base de datos (`backend/db/surreal/schema.surql` y, en pruebas, `backend/src/adaptadores/persistencia/sqlite/esquema.js`):
 
-| Tabla | Para qué |
+| Tabla | Para que |
 | --- | --- |
-| `reporte` | Guarda el reporte de mala traducción (responsabilidad "Generar reporte de mala traducción" de Lenguaje): mensaje, motivo, sugerencia, estado. Combinación única: mensaje destino + usuario. |
+| `reporte` | Guarda el reporte de mala traduccion (responsabilidad "Generar reporte de mala traduccion" de Lenguaje): mensaje, motivo, sugerencia, estado. Combinacion unica: mensaje destino + usuario. |
 | `token_refresco` | Sesiones: hash del token de refresco, vencimiento y si fue revocado. |
-| `sesion_revocada` | Tokens de acceso invalidados al cerrar sesión (Usuario-RN-10). |
-| `recuperacion` | Código de recuperación de contraseña (hash, vencimiento de 15 minutos, usado) (Usuario-RN-8). |
+| `sesion_revocada` | Tokens de acceso invalidados al cerrar sesion (Usuario-RN-10). |
+| `recuperacion` | Codigo de recuperacion de contrasena (hash, vencimiento de 15 minutos, usado) (Usuario-RN-8). |
 
 ## Correspondencia con la base de datos
 
-Los nombres de las tablas siguen el modelo de dominio (lenguaje ubicuo, ADR-009): `usuario`, `conversacion`, `lenguaje`, `lenguaje_por_conversacion`, `mensaje_original`, `mensaje_destino`, `canal`, `entonacion`, `region`, `pais`, `lenguaje_region`. `MensajeOriginal.contenido` y `MensajeDestino.contenidoTraducido` se guardan cifrados (ver `requerimientos/matriz_sensibilidad_datos.md`).
+En el codigo y en el esquema de SQLite de pruebas los nombres de las tablas siguen el modelo de dominio (lenguaje ubicuo, ADR-009): `usuario`, `conversacion`, `lenguaje`, `lenguaje_por_conversacion`, `mensaje_original`, `mensaje_destino`, `canal`, `entonacion`, `region`, `pais`, `lenguaje_region`. En SurrealDB las tablas y los campos van en ingles (`user`, `conversation`, `language`, `conversation_language`, `original_message`, `translated_message`, `channel`, `tone`, `region`, `country`, `language_region`) y el adaptador traduce los nombres en cada consulta (excepcion a ADR-009, ver ADR-012). `MensajeOriginal.contenido` y `MensajeDestino.contenidoTraducido` se guardan cifrados (ver `requerimientos/matriz_sensibilidad_datos.md`).
 
-## Nota metodológica sobre combinaciones únicas (ya aplicada como propuesta a todas las entidades)
+## Nota metodologica sobre combinaciones unicas (ya aplicada como propuesta a todas las entidades)
 
-Explicada por el mentor en la sesión del 2026-08-15: las combinaciones únicas indican qué datos
-no se pueden repetir dentro de un registro (numeradas Combinación Única 1, 2, 3... si hay más de
+Explicada por el mentor en la sesion del 2026-08-15: las combinaciones unicas indican que datos
+no se pueden repetir dentro de un registro (numeradas Combinacion Unica 1, 2, 3... si hay mas de
 una, cada una con un color distintivo en la hoja de muestreo original). Pueden ser:
 
-- **Simples**: un solo atributo no se repite (ej. País.nombre).
-- **Compuestas**: la combinación de varios atributos no se repite, incluso si cada atributo por
-  separado sí podría repetirse (ej. Región.nombre no se repite *dentro del mismo* País; la
-  combinación (nombre, país) sí es única aunque "Antioquia" podría en teoría existir como nombre
-  de región en otro país).
+- **Simples**: un solo atributo no se repite (ej. Pais.nombre).
+- **Compuestas**: la combinacion de varios atributos no se repite, incluso si cada atributo por
+  separado si podria repetirse (ej. Region.nombre no se repite *dentro del mismo* Pais; la
+  combinacion (nombre, pais) si es unica aunque "Antioquia" podria en teoria existir como nombre
+  de region en otro pais).
 
-El identificador nunca se marca como combinación única (ya es único por definición). No es
-obligatorio que un objeto de dominio tenga combinaciones únicas, pero es normal que tenga más de
+El identificador nunca se marca como combinacion unica (ya es unico por definicion). No es
+obligatorio que un objeto de dominio tenga combinaciones unicas, pero es normal que tenga mas de
 una. Al principio solo Region y Pais tenian el caso identificado; desde el 04/10/2026 la propuesta
 cubre todas las entidades (ver la tabla de combinaciones unicas de cada una).

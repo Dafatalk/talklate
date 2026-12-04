@@ -63,12 +63,12 @@ Diagrama editable de referencia: `diagramas/modelo_dominio.drawio`.
 | Atributo | Tipo | Longitud | Obligatorio | Sensible | Descripcion |
 | --- | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | No | Identifica de manera unica a un usuario. Autogenerado. |
-| nombre | Alfanumerico | 1–50 | Si | No | Nombre del usuario. |
-| apellido | Alfanumerico | 1–50 | Si | No | Apellido del usuario. |
-| correo | Alfanumerico | 5–320 | Si | **Si** | Correo electronico, usado para contacto privado y seguridad. |
+| nombre | Alfanumerico | 1-50 | Si | No | Nombre del usuario. |
+| apellido | Alfanumerico | 1-50 | Si | No | Apellido del usuario. |
+| correo | Alfanumerico | 5-320 | Si | **Si** | Correo electronico, usado para contacto privado y seguridad. |
 | fechaNacimiento | Fecha | - | Si | **Si** | Fecha de nacimiento; no puede ser mayor a la actual. |
 | contrasena | Alfanumerico (hash bcrypt) | 60 | Si | **Si** | Solo se guarda el hash (Usuario-RN-4); nunca se devuelve ni se registra. |
-| rol | Alfanumerico | 5–7 | Si | No | `cliente` (por defecto) o `admin`. Lo asigna el sistema. |
+| rol | Alfanumerico | 5-7 | Si | No | `cliente` (por defecto) o `admin`. Lo asigna el sistema. |
 | consentimientoDatos | Fecha y tiempo | - | Si | **Si** | Cuando acepto la politica de tratamiento de datos (Ley 1581 de 2012). |
 
 ### Responsabilidades y reglas de negocio
@@ -102,7 +102,7 @@ Diagrama editable de referencia: `diagramas/modelo_dominio.drawio`.
 | Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
-| nombre | Alfanumerico | 3–80 | Si | Default "Nueva Conversacion"; no puede contener caracteres especiales o palabras ofensivas (Conversacion-RN-4). No se puede modificar el identificador (Conversacion-RN-5). |
+| nombre | Alfanumerico | 3-80 | Si | Default "Nueva Conversacion"; no puede contener caracteres especiales o palabras ofensivas (Conversacion-RN-4). No se puede modificar el identificador (Conversacion-RN-5). |
 | fecha y hora de inicio | Fecha y tiempo | - | Si | Autogenerado. |
 | usuario | Referencia a Usuario | - | Si | Usuario que crea la conversacion. |
 | lenguajePorConversacion | Referencia a LenguajePorConversacion | - | Si | Configuracion de idiomas de la conversacion. |
@@ -149,9 +149,9 @@ Como la region ya no es un atributo del lenguaje sino una relacion muchos a much
 | Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
-| nombre | Alfanumerico | 1–50 | Si | Nombre del idioma. No puede repetirse. |
+| nombre | Alfanumerico | 1-50 | Si | Nombre del idioma. No puede repetirse. |
 | regiones | Referencia a Region (varias) | - | No | Regiones donde se habla el lenguaje (relacion muchos a muchos `LenguajeRegion`, ver abajo). |
-| codigo | Alfanumerico | 2–5 | Si | Formato ISO 639-1 / 639-2 (es, en, fr, etc.). |
+| codigo | Alfanumerico | 2-5 | Si | Formato ISO 639-1 / 639-2 (es, en, fr, etc.). |
 | activo | Logico | - | Si | Indica si el idioma esta disponible para traduccion. Default `false`. |
 
 ### Reglas de negocio y responsabilidades
@@ -183,7 +183,7 @@ Como la region ya no es un atributo del lenguaje sino una relacion muchos a much
 | Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
-| nombre | Alfanumerico | 3–5 | Si | Autogenerado y calculado, formato `LC{n}` incrementado por registro. |
+| nombre | Alfanumerico | 3-5 | Si | Autogenerado y calculado, formato `LC{n}` incrementado por registro. |
 | conversacion | Referencia a Conversacion | - | Si | Conversacion a la que pertenece el lenguaje. |
 | lenguaje | Referencia a Lenguaje | - | Si | Lenguaje en el que esta dada la conversacion. |
 
@@ -208,7 +208,7 @@ iguales.
 | Atributo | Tipo | Longitud | Obligatorio | Sensible | Descripcion |
 | --- | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | No | Autogenerado. |
-| contenido | Texto | 1–5000 | Si | **Si** | Contenido textual del mensaje en su idioma original; no puede ser solo espacios. |
+| contenido | Texto | 1-5000 | Si | **Si** | Contenido textual del mensaje en su idioma original; no puede ser solo espacios. |
 | fechaCreacion | Fecha | - | Si | No | Autogenerado, no mayor a la actual. |
 | lenguajeConversacion | Referencia a LenguajePorConversacion | - | Si | Lenguaje en el que fue expresado el mensaje. |
 | canal | Referencia a Canal | - | Si | Canal por el cual se transmite el mensaje. |
@@ -231,12 +231,12 @@ iguales.
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
 | mensajeOriginal | Referencia a MensajeOriginal | - | Si | Mensaje del que sale esta traduccion. |
-| contenidoTraducido | Texto (cifrado) | 1–5000 | Si | Contenido del mensaje traducido; se guarda cifrado (AES-256-GCM). |
-| notaCultural | Texto | 0–2000 | No | Explicacion del modismo adaptado, si lo hubo. |
+| contenidoTraducido | Texto (cifrado) | 1-5000 | Si | Contenido del mensaje traducido; se guarda cifrado (AES-256-GCM). |
+| notaCultural | Texto | 0-2000 | No | Explicacion del modismo adaptado, si lo hubo. |
 | aproximada | Logico | - | Si | Verdadero si quedaron palabras sin traducir. |
-| motor | Alfanumerico | 1–60 | Si | Motor que tradujo (`qwen:...`, `claude:...` o `local`). |
+| motor | Alfanumerico | 1-60 | Si | Motor que tradujo (`qwen:...`, `claude:...` o `local`). |
 | fechaCreacion | Fecha | - | Si | Autogenerado, no mayor a la actual. |
-| estadoEntrega | Alfanumerico | 1–15 | Si | Valores: `Pendiente` (default), `Enviado`, `Entregado`, `Fallido`. |
+| estadoEntrega | Alfanumerico | 1-15 | Si | Valores: `Pendiente` (default), `Enviado`, `Entregado`, `Fallido`. |
 | lenguajeConversacion | Referencia a LenguajePorConversacion | - | Si | Lenguaje al que se tradujo el mensaje. |
 
 ### Datos simulados (muestra)
@@ -259,7 +259,7 @@ iguales.
 | Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
-| nombre | Alfanumerico | 3–50 | Si | Nombre descriptivo del canal (ej. Texto, Voz). |
+| nombre | Alfanumerico | 3-50 | Si | Nombre descriptivo del canal (ej. Texto, Voz). |
 
 ### Responsabilidades
 
@@ -289,7 +289,7 @@ iguales.
 | Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
-| nombre | Alfanumerico | 3–30 | Si | Nombre de la entonacion. Catalogo inicial: Neutral, Amigable, Alegre, Preocupado, Enojado, Formal. |
+| nombre | Alfanumerico | 3-30 | Si | Nombre de la entonacion. Catalogo inicial: Neutral, Amigable, Alegre, Preocupado, Enojado, Formal. |
 | activo | Booleano | - | Si | Default `true`. Indica si esta disponible para uso. |
 
 ### Responsabilidades
@@ -319,7 +319,7 @@ iguales.
 | Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
-| nombre | Alfanumerico | 2–100 | Si | Nombre de la region geografica. |
+| nombre | Alfanumerico | 2-100 | Si | Nombre de la region geografica. |
 | identificador de Pais | Alfanumerico (UUID) | 36 | Si | Pais al que pertenece la region. |
 
 ### Responsabilidades
@@ -352,8 +352,8 @@ iguales.
 | Atributo | Tipo | Longitud | Obligatorio | Descripcion |
 | --- | --- | --- | --- | --- |
 | identificador | Alfanumerico (UUID) | 36 | Si | Autogenerado. |
-| nombre | Alfanumerico | 1–50 | Si | Nombre del pais. **Combinacion unica.** |
-| codigo | Alfanumerico | 2–5 | Si | Formato ISO 3166-1 alfa-2 (CO, ES, MX, etc.). |
+| nombre | Alfanumerico | 1-50 | Si | Nombre del pais. **Combinacion unica.** |
+| codigo | Alfanumerico | 2-5 | Si | Formato ISO 3166-1 alfa-2 (CO, ES, MX, etc.). |
 
 ### Responsabilidades
 
@@ -389,7 +389,7 @@ Los reportes son dinamicos y no hacen parte del modelo de dominio. Estas tablas 
 
 ## Correspondencia con la base de datos
 
-Los nombres de las tablas siguen el modelo de dominio (lenguaje ubicuo, ADR-009): `usuario`, `conversacion`, `lenguaje`, `lenguaje_por_conversacion`, `mensaje_original`, `mensaje_destino`, `canal`, `entonacion`, `region`, `pais`, `lenguaje_region`. `MensajeOriginal.contenido` y `MensajeDestino.contenidoTraducido` se guardan cifrados (ver `16_matriz_sensibilidad_datos.md`).
+En el codigo y en el esquema de SQLite de pruebas los nombres de las tablas siguen el modelo de dominio (lenguaje ubicuo, ADR-009): `usuario`, `conversacion`, `lenguaje`, `lenguaje_por_conversacion`, `mensaje_original`, `mensaje_destino`, `canal`, `entonacion`, `region`, `pais`, `lenguaje_region`. En SurrealDB las tablas y los campos van en ingles (`user`, `conversation`, `language`, `conversation_language`, `original_message`, `translated_message`, `channel`, `tone`, `region`, `country`, `language_region`) y el adaptador traduce los nombres en cada consulta (excepcion a ADR-009, ver ADR-012). `MensajeOriginal.contenido` y `MensajeDestino.contenidoTraducido` se guardan cifrados (ver `16_matriz_sensibilidad_datos.md`).
 
 ## Nota metodologica sobre combinaciones unicas
 

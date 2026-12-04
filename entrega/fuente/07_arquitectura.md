@@ -42,7 +42,7 @@ los demas son el detalle de cada vista.
 | `08_stack_tecnologico.md` | Stack | Tecnologia por capa y alternativas evaluadas |
 | `09_diagramas_c4.md` | C4 Niveles 1 y 2 | Contexto del sistema y contenedores |
 | `10_componentes.md` | C4 Nivel 3 (API) | Componentes internos de la API TalkLate |
-| `11_decisiones_de_arquitectura_ADR.md` | Decisiones | 18 ADR con contexto, alternativas y consecuencias |
+| `11_decisiones_de_arquitectura_ADR.md` | Decisiones | 20 ADR con contexto, alternativas y consecuencias |
 | `12_modelo_de_datos.md` | Datos | Modelo de dominio, reglas y correspondencia con la base |
 | `diagramas/arquitectura_talklate.html` | Vista general interactiva | Diagrama de arquitectura (Archify) con el flujo de voz |
 | `diagramas/arquitectura_hexagonal.html` | Vista interactiva del backend | Nucleo, 9 puertos y adaptadores (Archify) |
@@ -79,7 +79,7 @@ tono viaja al prompt de traduccion y al sintetizador, que lo convierte en emocio
 Por dentro, la API sigue una **arquitectura hexagonal (puertos y adaptadores)** (ADR-013): el
 dominio y los casos de uso estan en el centro y no dependen de Express, de la base ni de los
 motores de IA; cada dependencia externa entra por un puerto (`Repositorio`, `MotorTraduccion`,
-`Transcriptor`, `Sintetizador`, `Notificador`, `Cifrador`, `Hasheador`, `FirmadorTokens`) y se conecta con un adaptador. Las
+`Transcriptor`, `Sintetizador`, `DetectorGenero`, `Notificador`, `Cifrador`, `Hasheador`, `FirmadorTokens`) y se conecta con un adaptador. Las
 reglas de dependencia entre capas se verifican con dependency-cruiser
 (`npm run arch:check`). El chequeo corre en el CI en cada pull request y hoy no marca ninguna violacion: el hash de contrasenas (bcrypt) y los tokens (JWT) tambien entran por puertos (`Hasheador` y `FirmadorTokens`).
 
@@ -150,7 +150,7 @@ completo en `09_diagramas_c4.md`. Justificacion por contenedor:
 ### 5.1 API TalkLate
 
 El detalle completo (componentes, bounded contexts y trazabilidad de cada requisito hasta su
-componente) esta en `10_componentes.md`. En resumen, la API esta organizada en capas hexagonales.
+componente) esta en `10_componentes.md`. La API esta organizada en capas hexagonales.
 El adaptador HTTP (rutas, sesion, limites) recibe la peticion y llama a los casos de uso (cuentas,
 sesiones, conversaciones, traduccion, voz, catalogo, reportes). Los casos de uso se apoyan en el
 dominio (reglas, prosodia, voz) y en los puertos. Del otro lado de los puertos estan los adaptadores

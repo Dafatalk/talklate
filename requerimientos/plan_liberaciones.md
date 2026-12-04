@@ -8,9 +8,9 @@ En la tabla, la ultima columna dice que impactos del mapa revisamos al cerrar ca
 
 | Liberacion | Sprint | Fechas | Nombre | Historias | Horas | Indicadores que se revisan |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | 19 de octubre al 13 de noviembre de 2026 | Traduccion funcional | HU0003, HU0002, HU0001, HU0004, HU0005, HU0006 | 120 | Impactos 1 y 6 (traduccion cultural, voz) |
-| 2 | 2 | 16 de noviembre al 11 de diciembre de 2026 | Conversaciones completas | HU0007, HU0008, HU0009, HU0010, HU0019, HU0020, HU0023, HU0011, HU0012, HU0013, HU0014, HU0018 | 120 | Impactos 2, 3, 4 y 8 (conversaciones, historial, interlocutor) |
-| 3 | 3 | 14 de diciembre de 2026 al 8 de enero de 2027 | Cuentas, calidad y administracion | HU0015, HU0016, HU0021, HU0017, HU0022, HU0024, HU0025, HU0026 | 120 | Impactos 5, 7, 9 y 10 y el objetivo general |
+| 1 | 1 | 19 de octubre al 13 de noviembre de 2026 | Traduccion funcional | HU0003, HU0002, HU0001, HU0004, HU0005, HU0006 | 120 | Impactos 1 y 2 (traduccion cultural, voz) |
+| 2 | 2 | 16 de noviembre al 11 de diciembre de 2026 | Conversaciones completas | HU0007, HU0008, HU0009, HU0010, HU0019, HU0020, HU0023, HU0011, HU0012, HU0013, HU0014, HU0018 | 120 | Impactos 3, 4, 5 y 6 (conversaciones, interlocutor, historial) |
+| 3 | 3 | 14 de diciembre de 2026 al 8 de enero de 2027 | Cuentas, calidad y administracion | HU0015, HU0016, HU0021, HU0017, HU0022, HU0024, HU0025, HU0026 | 120 | Impactos 7, 8, 9 y 10 y el objetivo general |
 
 ## Que recibe el usuario en cada liberacion
 

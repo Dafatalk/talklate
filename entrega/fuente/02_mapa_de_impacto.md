@@ -3,7 +3,7 @@
 **Fase 2 - Especificacion de requerimientos**
 
 **Version:** 1.0 (29/10/2026). Hoja de calculo de apoyo: `anexos/Mapa_de_Impacto.xlsx`.
-**Metodologia:** Impact Mapping (Gojko Adzic): Why (objetivo) -> Who (actores, en terminos positivos) -> How (impacto SMART: el beneficio que obtiene el actor) -> What (entregable = epica, que agrupa modulos del sistema y se abre en historias de usuario).
+**Metodologia:** Impact Mapping (Gojko Adzic): Why (objetivo), Who (actores, en terminos positivos), How (impacto SMART: el beneficio que obtiene el actor) y What (entregable = epica, que agrupa modulos del sistema y se abre en historias de usuario).
 
 ## Como llegamos a este mapa
 

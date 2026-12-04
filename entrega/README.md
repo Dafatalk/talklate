@@ -15,7 +15,7 @@ hicimos con el profesor en agosto; sigue con historias, criterios y requisitos; 
 arquitectura, que construimos a partir de octubre y justificamos con drivers y ADR; y termina con
 la planificacion, los datos personales y la calidad.
 
-Una advertencia honesta: varios documentos cambiaron mucho entre octubre y noviembre porque el
+Una advertencia: varios documentos cambiaron mucho entre octubre y noviembre porque el
 producto cambio (de Qwen local a Claude en Vertex para traducir, de VoiceStudio a ElevenLabs para
 la voz). Hicimos una pasada para corregir las contradicciones que encontramos, pero si aparece una
 diferencia entre un documento y el codigo, manda el codigo y las decisiones de
