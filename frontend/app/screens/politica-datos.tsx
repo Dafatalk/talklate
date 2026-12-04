@@ -8,7 +8,7 @@ import ThemedScroller from '@/components/ThemeScroller';
 const SECCIONES: [string, string][] = [
   ['Que datos guardamos', 'Tu nombre, apellido, correo y fecha de nacimiento, y el contenido de tus conversaciones (mensajes originales y traducidos). Los mensajes se guardan cifrados.'],
   ['Para que', 'Para crear tu cuenta, traducir tus mensajes, guardar tu historial y mejorar la calidad de las traducciones con los reportes que envies. No vendemos tus datos.'],
-  ['Quien traduce', 'La traduccion la hace un modelo de inteligencia artificial que corre en el servidor de TalkLate. Si ese modelo no esta disponible, se puede usar un proveedor externo de IA (Anthropic, Claude), que recibe solo el mensaje a traducir.'],
+  ['Quien traduce', 'La traduccion la hace Claude, un modelo de inteligencia artificial de Anthropic, a traves de Google Cloud (Vertex AI), que recibe solo el mensaje a traducir. La voz de la traduccion la genera ElevenLabs.'],
   ['Edad minima', 'Debes tener al menos 13 anos para crear una cuenta.'],
   ['Tus derechos', 'Puedes consultar tus conversaciones, renombrarlas o eliminarlas, y eliminar tu cuenta con todos sus datos desde tu perfil (derecho al olvido). Tambien puedes escribirnos para conocer, actualizar o rectificar tus datos.'],
   ['Responsables', 'Julian David Diaz Medina y Diego Alejandro Franco Atehortua, autores de TalkLate (proyecto academico). Contacto: dafa123.daf@gmail.com.'],

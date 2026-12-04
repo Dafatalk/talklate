@@ -57,7 +57,7 @@
       "nombre": "Desarrollo Frontend Móvil",
       "estado": "completada",
       "timestamp": "2026-11-19T00:00:00Z",
-      "notas": "App con todas las pantallas (inicio con lista de conversaciones, chat, voz, historial, reportes y administracion). Falta probarla en un celular fisico."
+      "notas": "App con todas las pantallas (inicio con lista de conversaciones, chat, voz, historial, reportes y administracion). La probamos en el celular con Expo Go durante todo el desarrollo."
     },
     "F9": {
       "nombre": "Integración & Verificación E2E",
