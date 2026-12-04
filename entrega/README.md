@@ -3,9 +3,25 @@
 **Proyecto:** TalkLate, aplicacion movil de traduccion en tiempo real con conciencia de matices culturales y emocionales.
 **Equipo:** Julian David Diaz Medina y Diego Alejandro Franco Atehortua.
 **Director del trabajo de grado:** Wider Farid Sanchez Garzon.
-**Version de la entrega:** 1.2 (12/11/2026): se suma la revision OWASP Top 10 para aplicaciones con LLM (documento 20) y se actualiza todo al estado actual: traduccion con Claude Sonnet en Google Vertex AI (ADR-020), voz con ElevenLabs (ADR-019), 9 puertos, 77 pruebas unitarias y reescaneo de seguridad.
+**Version de la entrega:** 1.2 (12/11/2026): se suma la revision OWASP Top 10 para aplicaciones con LLM (documento 20) y se actualiza todo al estado de ese momento: traduccion con Claude Sonnet en Google Vertex AI (ADR-020), voz con ElevenLabs (ADR-019), 9 puertos, 78 pruebas unitarias (73 del backend y 5 del frontend) y reescaneo de seguridad.
 
-Esta carpeta reune los documentos de analisis, requisitos y arquitectura de TalkLate en Word y PDF, numerados en orden de lectura. Todos estan alineados con el codigo de la rama `develop`.
+En esta carpeta juntamos lo que vamos a entregar: los documentos de analisis, requisitos y
+arquitectura de TalkLate en Word y PDF, numerados en el orden en que recomendamos leerlos. No son
+documentos escritos aparte: salen de las carpetas de trabajo del repositorio (`requerimientos/`,
+`arquitectura/`, `calidad/`) y los mantenemos alineados con el codigo de la rama `develop`.
+
+El orden tiene una logica. Empieza por la vision y el mapa de impacto, que fue lo primero que
+hicimos con el profesor en agosto; sigue con historias, criterios y requisitos; luego pasa a la
+arquitectura, que construimos a partir de octubre y justificamos con drivers y ADR; y termina con
+la planificacion, los datos personales y la calidad.
+
+Una advertencia honesta: varios documentos cambiaron mucho entre octubre y noviembre porque el
+producto cambio (de Qwen local a Claude en Vertex para traducir, de VoiceStudio a ElevenLabs para
+la voz). Hicimos una pasada para corregir las contradicciones que encontramos, pero si aparece una
+diferencia entre un documento y el codigo, manda el codigo y las decisiones de
+`arquitectura/decisiones.md`.
+
+**Nota (04/12/2026):** el texto fuente del documento 1 (`fuente/01_vision_y_contexto.md`, version 1.1) se reescribio; falta regenerar su Word y PDF y el documento completo con `fuente/herramientas/`.
 
 ## Para entregar
 
@@ -18,13 +34,13 @@ Esta carpeta reune los documentos de analisis, requisitos y arquitectura de Talk
 | 2 | Mapa de impacto | [Word](documentos/02_Mapa_de_impacto.docx) · [PDF](documentos/02_Mapa_de_impacto.pdf) | Objetivo SMART, actores, impactos ordenados por valor y entregables |
 | 3 | Historias de usuario | [Word](documentos/03_Historias_de_usuario.docx) · [PDF](documentos/03_Historias_de_usuario.pdf) | 26 historias con prioridad, talla, horas y sprint |
 | 4 | Criterios de aceptacion | [Word](documentos/04_Criterios_de_aceptacion.docx) · [PDF](documentos/04_Criterios_de_aceptacion.pdf) | Criterios verificables por historia |
-| 5 | Requisitos funcionales y no funcionales | [Word](documentos/05_Requisitos_funcionales_y_no_funcionales.docx) · [PDF](documentos/05_Requisitos_funcionales_y_no_funcionales.pdf) | 26 requisitos funcionales por prioridad, 11 no funcionales y trazabilidad impacto -> requisito -> driver |
+| 5 | Requisitos funcionales y no funcionales | [Word](documentos/05_Requisitos_funcionales_y_no_funcionales.docx) · [PDF](documentos/05_Requisitos_funcionales_y_no_funcionales.pdf) | 26 requisitos funcionales por prioridad, 11 no funcionales y trazabilidad de cada impacto a sus requisitos y drivers |
 | 6 | Drivers de arquitectura | [Word](documentos/06_Drivers_de_arquitectura.docx) · [PDF](documentos/06_Drivers_de_arquitectura.pdf) | 8 drivers con meta medible, decision y como se comprueba |
 | 7 | Arquitectura | [Word](documentos/07_Arquitectura.docx) · [PDF](documentos/07_Arquitectura.pdf) | Documento maestro: estilo, vistas C4, flujo de voz, despliegue, patrones y riesgos |
 | 8 | Stack tecnologico | [Word](documentos/08_Stack_tecnologico.docx) · [PDF](documentos/08_Stack_tecnologico.pdf) | Tecnologia por capa y alternativas evaluadas |
 | 9 | Diagramas C4 | [Word](documentos/09_Diagramas_C4.docx) · [PDF](documentos/09_Diagramas_C4.pdf) | Contexto (nivel 1) y contenedores (nivel 2) |
-| 10 | Componentes | [Word](documentos/10_Componentes_de_la_API.docx) · [PDF](documentos/10_Componentes_de_la_API.pdf) | Componentes de la API (nivel 3), bounded contexts y trazabilidad requisito -> componente |
-| 11 | Decisiones de arquitectura (ADR) | [Word](documentos/11_Decisiones_de_arquitectura_ADR.docx) · [PDF](documentos/11_Decisiones_de_arquitectura_ADR.pdf) | ADR-001 a ADR-018 con contexto, alternativas y consecuencias |
+| 10 | Componentes | [Word](documentos/10_Componentes_de_la_API.docx) · [PDF](documentos/10_Componentes_de_la_API.pdf) | Componentes de la API (nivel 3), bounded contexts y trazabilidad de requisito a componente |
+| 11 | Decisiones de arquitectura (ADR) | [Word](documentos/11_Decisiones_de_arquitectura_ADR.docx) · [PDF](documentos/11_Decisiones_de_arquitectura_ADR.pdf) | ADR-001 a ADR-020 con contexto, alternativas y consecuencias |
 | 12 | Modelo de datos | [Word](documentos/12_Modelo_de_datos.docx) · [PDF](documentos/12_Modelo_de_datos.pdf) | Entidades, reglas de negocio, combinaciones unicas y correspondencia con la base |
 | 13 | Especificacion de vistas y UI | [Word](documentos/13_Especificacion_de_vistas_y_UI.docx) · [PDF](documentos/13_Especificacion_de_vistas_y_UI.pdf) | Customer Journey Map y pantallas de la app |
 | 14 | Planificacion de sprints | [Word](documentos/14_Planificacion_de_sprints.docx) · [PDF](documentos/14_Planificacion_de_sprints.pdf) | Prioridad por valor, tallas, capacidad y cronograma |
@@ -35,9 +51,14 @@ Esta carpeta reune los documentos de analisis, requisitos y arquitectura de Talk
 | 19 | Seguridad con Trivy | [Word](documentos/19_Seguridad_con_Trivy.docx) · [PDF](documentos/19_Seguridad_con_Trivy.pdf) | Escaneo de dependencias, secretos y configuraciones; hallazgos corregidos, excepciones e historial de escaneos |
 | 20 | OWASP Top 10 para aplicaciones con LLM | [Word](documentos/20_OWASP_Top_10_para_aplicaciones_con_LLM.docx) · [PDF](documentos/20_OWASP_Top_10_para_aplicaciones_con_LLM.pdf) | Los 10 riesgos de la edicion 2026 contrastados con TalkLate: que esta cubierto, que no y el plan para cerrar las brechas |
 
-Los textos fuente estan en `fuente/` y los documentos se regeneran con `fuente/herramientas/` (ver su README).
+Los textos fuente estan en `fuente/` y los documentos se regeneran con `fuente/herramientas/` (ver su README). Editamos siempre el Markdown y despues regeneramos; nunca tocamos el Word a mano, para que no se separen.
 
 ## Diagramas (`diagramas/`)
+
+Los diagramas los tenemos en dos formatos. Los `.drawio` son los primeros que hicimos (C4,
+despliegue, secuencia de un mensaje escrito y dominio). Los `.html` los generamos con Archify, una
+herramienta que nos recomendo el profesor en las reuniones de octubre, y se abren en el navegador;
+son los que estan mas al dia con el codigo.
 
 | Archivo | Contenido |
 | --- | --- |
@@ -57,6 +78,10 @@ Los textos fuente estan en `fuente/` y los documentos se regeneran con `fuente/h
 Hojas de calculo de trabajo: vision (`Vision.xlsx`), mapa de impacto (`Mapa_de_Impacto.xlsx`) y matrices de colaboraciones, comandos por impacto y roles por operaciones.
 
 ## Resumen en cifras
+
+Estas cifras son las que repetimos en la sustentacion, asi que las dejamos en un solo lugar. Las
+de pruebas y seguridad corresponden al reescaneo del 12/11/2026; las de requisitos y sprints no
+cambiaron desde la replanificacion de octubre, cuando el profesor nos pidio sprints de un mes.
 
 | Elemento | Cantidad |
 | --- | --- |
