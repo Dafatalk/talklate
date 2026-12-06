@@ -1,6 +1,4 @@
-// Caso de uso: cuentas de usuario (epica Cuenta de usuario). Registro, inicio de sesion,
-// recuperacion de contrasena, cierre de sesion y eliminacion de la cuenta. Solo usa puertos
-// (Repositorio, Notificador, Hasheador) y el servicio de sesiones; no conoce HTTP.
+// Registro, login, recuperacion de contrasena, logout y borrado de cuenta.
 const { randomUUID, randomInt } = require('node:crypto');
 const { reglaNegocio, conflicto, noAutorizado, noEncontrado, ErrorNegocio } = require('../dominio/errores');
 const V = require('../dominio/validaciones');
@@ -9,13 +7,12 @@ const MAX_INTENTOS = 8;
 const VENTANA_MS = 15 * 60 * 1000;
 const VIGENCIA_CODIGO_MS = 15 * 60 * 1000;
 
-// Datos del usuario que se pueden mostrar (nunca el hash de la contrasena)
 function publico(u) {
   return { id: u.id, nombre: u.nombre, apellido: u.apellido, correo: u.correo, fecha_nacimiento: u.fecha_nacimiento, rol: u.rol };
 }
 
 function crearServicioCuentas({ repo, sesiones, notificador, hasheador, log }) {
-  // Usuario-RN-5: bloqueo temporal tras intentos fallidos (en memoria, por correo)
+  // Usuario-RN-5: bloqueo temporal por intentos fallidos, por correo y en memoria
   const intentos = new Map();
   function registrarIntento(clave, exito) {
     const ahora = Date.now();
@@ -29,7 +26,7 @@ function crearServicioCuentas({ repo, sesiones, notificador, hasheador, log }) {
     return !!rec && Date.now() - rec.desde <= VENTANA_MS && rec.n >= MAX_INTENTOS;
   }
 
-  // HU Registrarme: Usuario-RN-1 a RN-4 y consentimiento de tratamiento de datos (Ley 1581 de 2012)
+  // El consentimiento de datos lo exige la Ley 1581 de 2012
   async function registrar(datos) {
     const nombre = V.validarNombrePersona(datos.nombre, 'nombre');
     const apellido = V.validarNombrePersona(datos.apellido, 'apellido');
@@ -46,7 +43,6 @@ function crearServicioCuentas({ repo, sesiones, notificador, hasheador, log }) {
     return { ...(await sesiones.emitir(usuario)), usuario: publico(usuario) };
   }
 
-  // HU Iniciar sesion: Usuario-RN-5
   async function iniciarSesion(correoEntrada, password) {
     const correo = V.texto(correoEntrada).toLowerCase();
     if (bloqueado(correo)) throw new ErrorNegocio(429, 'Demasiados intentos fallidos. Intenta de nuevo en unos minutos.');
@@ -61,13 +57,11 @@ function crearServicioCuentas({ repo, sesiones, notificador, hasheador, log }) {
     return { ...(await sesiones.emitir(u)), usuario: publico(u) };
   }
 
-  // Renueva el token de acceso con el token de refresco (que se rota)
   async function refrescar(tokenRefresco) {
     const { usuario, sesion } = await sesiones.refrescar(tokenRefresco);
     return { ...sesion, usuario: publico(usuario) };
   }
 
-  // HU Recuperar contrasena (parte 1): Usuario-RN-6 y RN-7
   async function solicitarRecuperacion(correoEntrada) {
     const correo = V.validarCorreo(correoEntrada);
     const u = await repo.usuarios.porCorreo(correo);
@@ -81,7 +75,6 @@ function crearServicioCuentas({ repo, sesiones, notificador, hasheador, log }) {
     return respuesta;
   }
 
-  // HU Recuperar contrasena (parte 2): Usuario-RN-8 y RN-9
   async function restablecer({ correo: correoEntrada, codigo, password }) {
     const correo = V.validarCorreo(correoEntrada);
     const u = await repo.usuarios.porCorreo(correo);
@@ -97,14 +90,13 @@ function crearServicioCuentas({ repo, sesiones, notificador, hasheador, log }) {
     return { mensaje: 'Tu contrasena fue actualizada. Ya puedes iniciar sesion.' };
   }
 
-  // HU Cerrar sesion: Usuario-RN-10
   async function cerrarSesion(usuario, sesion, tokenRefresco) {
     await sesiones.revocarAcceso(sesion);
     await sesiones.revocarRefresco(tokenRefresco);
     log.info('logout', { usuario_id: usuario.id });
   }
 
-  // HU Eliminar mi cuenta (derecho al olvido, Ley 1581 de 2012)
+  // Derecho al olvido (Ley 1581 de 2012)
   async function eliminarCuenta(usuarioId, password, sesion) {
     const u = await repo.usuarios.porId(usuarioId);
     if (typeof password !== 'string' || !hasheador.comparar(password, u.password_hash)) throw noAutorizado('La contrasena no es correcta.');

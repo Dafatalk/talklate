@@ -1,6 +1,5 @@
-// Mide la voz natural con emocion (ADR-016): manda 10 frases (espanol e ingles, con distintos tonos)
-// al motor configurado en .env, guarda cada audio y muestra cuanto tardo. Uso: npm run medir:voz
-// Los audios quedan en backend/medicion-voz/ para escucharlos y juzgar si la emocion se nota.
+// Sintetiza 10 frases con distintos tonos y guarda los audios en backend/medicion-voz/ para
+// escucharlos. Uso: npm run medir:voz
 process.env.TALKLATE_LOGS = process.env.TALKLATE_LOGS || 'silencio';
 const fs = require('node:fs');
 const path = require('node:path');

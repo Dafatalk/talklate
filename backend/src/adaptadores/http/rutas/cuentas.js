@@ -1,5 +1,3 @@
-// Adaptador HTTP (entrada) de la epica Cuenta de usuario: traduce peticiones a llamadas del caso de
-// uso (aplicacion/cuentas.js). Aqui solo hay HTTP: codigos, cabeceras y limites de uso por IP.
 const express = require('express');
 const { requerirSesion, ruta } = require('../sesion');
 const { crearLimite, porIp } = require('../limites');
@@ -39,7 +37,6 @@ module.exports = function rutasCuentas({ cuentas, sesiones }) {
   return r;
 };
 
-// Recurso del usuario autenticado: /usuarios/yo
 module.exports.rutasUsuarios = function rutasUsuarios({ cuentas, sesiones }) {
   const r = express.Router();
   r.use(requerirSesion(sesiones));

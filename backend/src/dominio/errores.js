@@ -1,12 +1,12 @@
-// Errores con codigo HTTP segun convenciones/api-rest.md. Los mensajes salen tal cual al usuario.
+// El mensaje de estos errores le llega tal cual al usuario.
 class ErrorNegocio extends Error {
   constructor(estado, mensaje) {
     super(mensaje);
     this.estado = estado;
   }
 }
-const mal = (mensaje) => new ErrorNegocio(400, mensaje); // validacion de datos
-const reglaNegocio = (mensaje) => new ErrorNegocio(422, mensaje); // regla de negocio violada
+const mal = (mensaje) => new ErrorNegocio(400, mensaje);
+const reglaNegocio = (mensaje) => new ErrorNegocio(422, mensaje);
 const noAutorizado = (mensaje = 'Debes iniciar sesion para continuar.') => new ErrorNegocio(401, mensaje);
 const prohibido = (mensaje = 'No tienes permiso para hacer esto.') => new ErrorNegocio(403, mensaje);
 const noEncontrado = (mensaje = 'No encontramos lo que buscas.') => new ErrorNegocio(404, mensaje);

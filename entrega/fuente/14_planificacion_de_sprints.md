@@ -4,6 +4,8 @@
 
 Metodologia: priorizar las historias por **valor** (no por dependencia), tallarlas con tallas de ropa, asignarles horas y llenar sprints de duracion fija.
 
+Esta planificacion es la segunda que hicimos. La primera la armamos despues de la reunion presencial de octubre con el profe, con sprints de una semana: 2 personas, 4 horas al dia, 5 dias, 40 horas, de las que usabamos el 75 %, o sea 30 horas. Con eso la construccion cabia en unas tres semanas. Poco despues, en la reunion del 15 de octubre, el profe nos dijo sin rodeos que tres semanas de construccion no eran creibles para un trabajo de grado y que los jurados no iban a preguntar por que una historia era compleja sino por que habiamos planeado tan poco tiempo. Por eso rehicimos todo con sprints de un mes y lo subimos el 20 de octubre. Lo que no cambio fue el criterio: las historias se ordenan por valor, de mayor a menor, aunque una dependa de otra.
+
 ## Supuestos
 
 - El trabajo de grado dura unos 6 meses: 1 mes de analisis y diseno, 3 meses de construccion y 1 mes de cierre (ver el cronograma abajo).
@@ -13,6 +15,8 @@ Metodologia: priorizar las historias por **valor** (no por dependencia), tallarl
 - Se llena cada sprint de mayor a menor valor hasta cerca de 120 horas y, si sobra espacio, se acomoda una historia pequena de mas abajo. **No se planifica por dependencia**: por eso Cerrar sesion (prioridad 22) entra en el sprint 2 aunque Iniciar sesion llegue en el sprint 3.
 
 ## Historias por prioridad
+
+Para leer la tabla: la prioridad es el orden por valor (1 es lo que mas le sirve al usuario), la talla es nuestra estimacion de tamano y las horas son esa talla convertida para una sola persona, contando analisis, desarrollo, pruebas, revision y documentacion. El sprint sale de ir llenando las 120 horas de cada mes en ese orden. Por eso hay saltos que a primera vista parecen raros, como que las prioridades 19, 20 y 22 queden en el sprint 2 y la 16 en el sprint 3: es porque las pequenas cupieron en el espacio que sobraba y las grandes no. Mas abajo explicamos ese caso con las cuentas.
 
 | Prioridad | Historia | Epica | Talla | Horas | Sprint | Por que genera valor |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -79,3 +83,12 @@ Antes del sprint 1 se hizo una **prueba de concepto (spike)**: una version funci
 - Por que cerrar sesion va antes que iniciar sesion: el orden es por valor y no por dependencia; en la practica la base de autenticacion ya existe desde el sprint 1.
 - Por que el sprint 1 tiene pocas historias: lleva la base completa que usan las demas, para no rehacer trabajo.
 - La estimacion es metodologica (valor, tallas, capacidad y sprints): el plan de liberaciones sale de estos sprints; las horas reales de cada mes pueden variar.
+
+## Lo que cambio en el camino y lo que aprendimos
+
+- **De semanas a meses.** El primer plan tenia sprints de una semana de 30 horas y tallas de 1 a 12 horas. Despues de la reunion del 15 de octubre pasamos a sprints de un mes de 120 horas y multiplicamos las tallas por cuatro (XS 4 horas hasta XXL 48 horas). Aprendimos que el plan tambien tiene que ser creible para quien lo lee, no solo cuadrar en la hoja de calculo.
+- **Cerrar sesion.** En el primer plan habiamos puesto Cerrar sesion junto con Iniciar sesion en el sprint 3, como una excepcion "logica". Al rehacer el plan la quitamos: si decimos que priorizamos por valor, tenemos que hacerlo en todos los casos, y por eso Cerrar sesion quedo en el sprint 2.
+- **La prueba de concepto adelanto el trabajo.** Como hicimos el spike del 14 de octubre antes del sprint 1, al 19 de noviembre las 26 historias ya tenian su funcionalidad en la API y en la app. Eso cambio para que usamos los sprints 2 y 3: menos construir desde cero y mas medir, probar en celular y cerrar los criterios de aceptacion.
+- **Cambios que no estaban en las tallas.** La voz paso por varias opciones (voz del celular, Azure u OpenAI, VoiceStudio y al final ElevenLabs, porque VoiceStudio en la Mac tardaba unos 30 segundos por frase) y el motor principal de traduccion paso de Qwen local a Claude en Google Vertex. Esas horas no estaban en ninguna historia; las tallas sirven para ordenar y comparar, pero no avisan cuando toca cambiar de proveedor.
+- **Horas reales.** En promedio gastamos unas 118,5 horas por sprint, muy cerca de las 120 que planeamos. Las tallas por cuatro resultaron una buena estimacion.
+- **Retrospectiva.** En la retrospectiva del sprint 1 (13/11/2026) concluimos que, con ayuda de la IA, cada uno podia avanzar en sus modulos por separado y despues usar la IA para ayudarnos a acoplarlos. Asi trabajamos los sprints siguientes.

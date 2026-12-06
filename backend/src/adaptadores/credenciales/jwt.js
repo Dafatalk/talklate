@@ -1,5 +1,4 @@
-// Adaptador del puerto FirmadorTokens (ver puertos/index.js) con JSON Web Tokens (HS256): firma el token
-// de acceso corto y lo verifica (firma y vencimiento). El secreto solo lo conoce este adaptador (ADR-006).
+// Token de acceso firmado con JWT (HS256).
 const jwt = require('jsonwebtoken');
 
 function crearFirmadorJwt({ secreto }) {

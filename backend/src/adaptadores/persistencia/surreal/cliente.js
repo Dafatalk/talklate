@@ -1,26 +1,14 @@
-// Conexion a SurrealDB por HTTP (endpoint /sql). Sin dependencias nuevas: usa el
-// fetch global de Node 22. SurrealDB es la fuente de verdad del backend.
-//
-// Config por entorno (ver .env / .env.example):
-//   SURREAL_URL   (default: la instancia REMOTA de SurrealDB Cloud; nunca local)
-//   SURREAL_NS    (default talklate)
-//   SURREAL_DB    (default app)
-//   SURREAL_USER / SURREAL_PASS (credenciales; obligatorias, no hay fallback local)
-//
-// Requiere SurrealDB 3.x (el esquema usa funciones de la v3, p. ej. string::is_email).
-// Se entra una sola vez con /signin y se reutiliza el token (Bearer): mandar usuario y
-// clave en cada consulta obliga a SurrealDB a verificar la clave cada vez (~35 ms extra).
-//
-// Las sentencias se arman inlineando literales ya serializados (lit/rid) para
-// evitar inyeccion y los limites del paso de variables por query-string.
+// Cliente HTTP de SurrealDB (endpoint /sql) con el fetch de Node, sin SDK.
+// Se hace /signin una vez y se reusa el token: mandar usuario y clave en cada consulta
+// le cuesta a SurrealDB unos 35 ms extra por verificar la clave.
+// Los valores van como literales escapados con lit/rid; pasar variables por query-string
+// tenia limites.
 const log = require('../../../compartido/log');
 
-// El backend trabaja SIEMPRE contra la instancia remota (SurrealDB Cloud). No se usa
-// ninguna instancia local. Se puede sobreescribir con SURREAL_URL si hiciera falta.
+// Instancia de SurrealDB Cloud; SURREAL_URL la cambia.
 const URL_REMOTA = 'https://talklate-06gheqc0f1ov791h9h9udu6t9c.aws-use1.surreal.cloud';
 
-// Acepta tanto el endpoint HTTP (https://host) como el WebSocket de Cloud
-// (wss://host/rpc): se normaliza al endpoint HTTP /sql.
+// Cloud muestra la URL como wss://host/rpc; aca se usa la de HTTP.
 function normalizarUrl(valor) {
   return String(valor || URL_REMOTA)
     .trim()
@@ -44,7 +32,6 @@ function config() {
   };
 }
 
-// Token de sesion de SurrealDB compartido por todas las consultas
 let sesion = null; // { token, vence }
 let entrando = null;
 const DURACION_TOKEN_MS = 50 * 60 * 1000; // SurrealDB emite tokens de 1 hora; se renueva antes
@@ -89,12 +76,12 @@ function cabeceras(c, nivel, tk) {
   return h;
 }
 
-// Serializa un valor JS a un literal SurrealQL seguro.
+// Valor JS a literal SurrealQL escapado.
 function lit(v) {
   if (v === null || v === undefined) return 'NONE';
   if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'NONE';
   if (typeof v === 'boolean') return v ? 'true' : 'false';
-  if (v && typeof v === 'object' && typeof v.__raw === 'string') return v.__raw; // literal crudo
+  if (v && typeof v === 'object' && typeof v.__raw === 'string') return v.__raw;
   return JSON.stringify(String(v)); // string con escapes estilo JSON (valido en SurrealQL)
 }
 
@@ -103,7 +90,6 @@ function rid(tabla, id) {
   return { __raw: `type::record(${JSON.stringify(String(tabla))}, ${JSON.stringify(String(id))})` };
 }
 
-// Identificador de tabla/ns/db: se usa crudo si es simple; si no, entre backticks.
 function ident(nombre) {
   return /^[A-Za-z_][A-Za-z0-9_]*$/.test(nombre) ? nombre : '`' + String(nombre).replace(/`/g, '') + '`';
 }
@@ -141,8 +127,7 @@ async function crudo(surql, { nivel = 'db', fetchFn = fetch } = {}) {
   return cuerpo;
 }
 
-// Ejecuta una o varias sentencias y valida que todas terminen OK.
-// Devuelve el arreglo de `result` (uno por sentencia).
+// Devuelve un `result` por sentencia; lanza si alguna no termino OK.
 async function consulta(surql, opciones = {}) {
   const partes = await crudo(surql, opciones);
   for (const p of partes) {
@@ -151,19 +136,17 @@ async function consulta(surql, opciones = {}) {
   return partes.map((p) => p.result);
 }
 
-// Resultado (array de filas) de una sentencia simple.
 async function filas(surql, opciones) {
   const r = await consulta(surql, opciones);
   const ultimo = r[r.length - 1];
   return Array.isArray(ultimo) ? ultimo : ultimo == null ? [] : [ultimo];
 }
 
-// Primera fila (o null) de una sentencia simple.
 async function fila(surql, opciones) {
   return (await filas(surql, opciones))[0] ?? null;
 }
 
-// Asegura namespace/base (modo estricto) y verifica conectividad + credenciales.
+// Crea namespace y base si no existen (la instancia esta en modo estricto).
 async function conectar() {
   const c = config();
   await verificarVersion(c);
@@ -187,7 +170,7 @@ async function verificarVersion(c) {
   if (mayor && mayor < 3) throw new Error(`TalkLate requiere SurrealDB 3.x y el servidor es ${texto}`);
 }
 
-// Estado para /health (no lanza). /health es publico: el detalle del error va al log, no a la respuesta.
+// /health es publico: el detalle del error va al log y no a la respuesta.
 async function estado() {
   try {
     await consulta('RETURN 1;');

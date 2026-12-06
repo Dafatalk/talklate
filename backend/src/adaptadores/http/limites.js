@@ -1,4 +1,4 @@
-// Limites de uso en memoria (convenciones/seguridad.md seccion 7: rate limiting, en especial sobre la traduccion)
+// Limite de peticiones en memoria; se reinicia con el servidor.
 const { ErrorNegocio } = require('../../dominio/errores');
 
 function crearLimite({ maximo, ventanaMs, mensaje, clave }) {

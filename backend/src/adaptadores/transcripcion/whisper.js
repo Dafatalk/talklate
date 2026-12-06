@@ -1,6 +1,5 @@
-// Adaptador del puerto Transcriptor (ver puertos/index.js): pasa el audio a texto con Whisper por la API
-// compatible con OpenAI (POST multipart a .../audio/transcriptions). Sirve con un Whisper local
-// (speaches / faster-whisper-server, o whisper.cpp con --inference-path) o con un proveedor en la nube.
+// Audio a texto con la API de Whisper de OpenAI (.../audio/transcriptions). Tambien sirve con
+// speaches o whisper.cpp (este ultimo con --inference-path).
 const { ErrorNegocio } = require('../../dominio/errores');
 
 const EXTENSION = { 'audio/m4a': 'm4a', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/mpeg': 'mp3', 'audio/3gpp': '3gp' };

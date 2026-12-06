@@ -1,5 +1,4 @@
-// Adaptador del puerto MotorTraduccion (ver puertos/index.js): Claude por la API de Anthropic.
-// Solo esta disponible si hay clave (ANTHROPIC_API_KEY).
+// Claude por la API directa de Anthropic (necesita ANTHROPIC_API_KEY).
 const { armarPrompt, leerRespuesta, paraPrompt } = require('./prompt');
 
 function crearMotorClaude({ apiKey, modelo = 'claude-sonnet-5-5', timeoutMs = 30000, fetchFn = fetch } = {}) {

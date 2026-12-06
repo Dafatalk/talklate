@@ -1,10 +1,8 @@
-// Adaptador del puerto MotorTraduccion (ver puertos/index.js): Claude (Sonnet) servido por Google Vertex AI.
-// A diferencia de claude.js (API directa de Anthropic con x-api-key), Vertex se autentica con las credenciales
-// de Google (ADC: gcloud auth application-default login o GOOGLE_APPLICATION_CREDENTIALS), no con ANTHROPIC_API_KEY.
-// Solo esta disponible si hay proyecto de Vertex configurado (ANTHROPIC_VERTEX_PROJECT_ID). Ver ADR-004.
+// Claude Sonnet por Google Vertex AI. Usa las credenciales de Google (gcloud auth application-default
+// login o GOOGLE_APPLICATION_CREDENTIALS) y necesita ANTHROPIC_VERTEX_PROJECT_ID.
 const { armarPrompt, leerRespuesta, paraPrompt } = require('./prompt');
 
-// Carga perezosa del SDK: asi las pruebas pueden inyectar un cliente falso sin exigir la dependencia ni red.
+// El SDK se carga al primer uso para que las pruebas puedan pasar un cliente falso.
 function crearClienteVertex({ proyecto, region }) {
   const { AnthropicVertex } = require('@anthropic-ai/vertex-sdk');
   return new AnthropicVertex({ projectId: proyecto, region });
@@ -15,8 +13,8 @@ function crearMotorVertex({
   region = 'global',
   modelo = 'claude-sonnet-4-6',
   maxTokens = 1024,
-  timeoutMs = 30000, // el SDK espera minutos por defecto: se acota como en claude.js
-  cliente, // inyectable en pruebas; si no se pasa, se construye con el SDK la primera vez que se usa
+  timeoutMs = 30000, // el SDK por defecto espera varios minutos
+  cliente, // para pruebas
   crearCliente = crearClienteVertex,
 } = {}) {
   const obtenerCliente = () => {
@@ -26,14 +24,14 @@ function crearMotorVertex({
     return cliente;
   };
   return {
-    nombre: 'claude', // mismo modelo que claude.js; cambia el transporte, no la familia (ver cadena en composicion.js)
+    nombre: 'claude', // mismo nombre que claude.js: es el mismo modelo por otro camino
     etiqueta: () => `vertex:${modelo}`,
     disponible: () => !!(cliente || proyecto),
     soportaPar: (origen, destino) => origen !== destino,
     async traducir(entrada) {
       const c = obtenerCliente();
       if (!c) throw new Error('Vertex no esta configurado (falta ANTHROPIC_VERTEX_PROJECT_ID)');
-      // Sin reintentos del SDK (maxRetries 0): si falla, el Circuit Breaker pasa al siguiente motor (ADR-004)
+      // Sin reintentos: si falla, aplicacion/traduccion.js pasa al siguiente motor
       const respuesta = await c.messages.create({
         model: modelo,
         max_tokens: maxTokens,

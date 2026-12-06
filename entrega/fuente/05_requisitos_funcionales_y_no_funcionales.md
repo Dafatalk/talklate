@@ -6,6 +6,10 @@
 
 Resumen: 26 requisitos funcionales, 11 requisitos no funcionales y 8 drivers de arquitectura (`06_drivers_de_arquitectura.md`).
 
+## Como armamos este documento
+
+Los requisitos funcionales los sacamos directamente de las historias de usuario, uno por historia, para que cualquiera pueda seguir el hilo desde el impacto del mapa hasta el requisito sin perderse. A cada uno le pusimos al lado la regla de negocio del modelo de dominio que lo sostiene. Eso vino de la mentoria del 15 de agosto, cuando el profe nos mostro que nos faltaban las combinaciones unicas en casi todas las entidades (por ejemplo, que una region no se repita dentro del mismo pais); varias de esas reglas terminaron siendo la fuente de un requisito, como pasa con REQ-IDIOMA-002. Los no funcionales fueron creciendo con el proyecto: RNF-010 entro cuando trabajamos la voz con emocion y RNF-011 cuando montamos el escaneo de dependencias con Trivy en noviembre. Lo que dejamos fuera del alcance esta al final, con la razon, para que no parezca un olvido.
+
 ## 1. Actores
 
 | Actor | Descripcion | Necesita cuenta |
@@ -17,6 +21,8 @@ Resumen: 26 requisitos funcionales, 11 requisitos no funcionales y 8 drivers de 
 ## 2. Requisitos funcionales
 
 Ordenados por prioridad (1 = mas valor), el mismo orden de los sprints.
+
+La tabla sigue el mismo orden de prioridad de los sprints, asi que lo primero que se lee es lo que mas valor le da al usuario (traducir) y lo ultimo lo que es de apoyo (administrar idiomas, eliminar la cuenta). La columna "Regla o fuente" dice de donde sale cada requisito: una regla del modelo de dominio, una ley o una decision nuestra.
 
 | Prio | ID | Requisito | Historia | Epica | Sprint | Regla o fuente |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -49,13 +55,15 @@ Ordenados por prioridad (1 = mas valor), el mismo orden de los sprints.
 
 ## 3. Requisitos no funcionales
 
+Los no funcionales los escribimos con un criterio que se pueda medir y con la forma de verificarlo, porque una cosa es decir "rapido" y otra es decir "3 segundos o menos en el 95 % de los casos". Cada uno apunta a un driver de arquitectura, que es por donde se conectan con las decisiones (ADR). Algunos todavia no tienen su medicion final con el motor de produccion; eso lo dejamos dicho en el plan de liberaciones.
+
 | ID | Atributo de calidad | Requisito y criterio medible | Driver | Como se verifica |
 | --- | --- | --- | --- | --- |
 | RNF-001 | Desempeno | "Tiempo real" es traduccion por turno: texto en 3 s o menos (p95); voz en 5 s o menos, contando transcripcion y audio de salida. | DRV-01 | `npm run medir`, `npm run medir:voz` y evento de log `traduccion` (`duracion_ms`) |
 | RNF-002 | Exactitud cultural | El 80 % de los modismos del glosario de prueba se traducen con su equivalente cultural, no literal. | DRV-02 | `npm run medir` con el motor de produccion (Claude en Vertex) |
 | RNF-003 | Seguridad y privacidad | Datos personales segun `16_matriz_sensibilidad_datos.md`: mensajes cifrados en reposo (AES-GCM), acceso solo del dueno, logs sin datos personales, consentimiento y eliminacion de cuenta (Ley 1581 de 2012). | DRV-03 | Pruebas `api.test.js` y `seguridad.test.js` |
 | RNF-004 | Extensibilidad | Se agregan idiomas y regiones sin cambiar codigo. | DRV-04 | Prueba del administrador |
-| RNF-005 | Disponibilidad | Si un motor de IA falla, el servicio sigue: traduccion Claude (Vertex) -> reglas, que solo adaptan los modismos que conocen (sin coincidencias responden un error claro, no una traduccion palabra por palabra); voz ElevenLabs -> Azure -> OpenAI -> voz del celular. | DRV-05 | `motores.test.js` |
+| RNF-005 | Disponibilidad | Si un motor de IA falla, el servicio sigue: traduccion primero con Claude (Vertex) y despues con reglas, que solo adaptan los modismos que conocen (sin coincidencias responden un error claro, no una traduccion palabra por palabra); voz con ElevenLabs, despues Azure, despues OpenAI y al final la voz del celular. | DRV-05 | `motores.test.js` |
 | RNF-006 | Seguridad (abuso) | 30 mensajes por minuto por usuario, 8 intentos de inicio de sesion fallidos, 5 solicitudes de recuperacion cada 15 minutos. | DRV-06 | Pruebas de seguridad |
 | RNF-007 | Portabilidad | Una sola base de codigo para iOS, Android y web. | DRV-07 | Compilacion web y Expo Go |
 | RNF-008 | Mantenibilidad | Cobertura de pruebas de 80 % o mas en la logica de negocio; piramide de pruebas (unitarias, integracion y punta a punta) en el CI; arquitectura hexagonal con puertos verificados al arrancar y reglas de dependencia validadas con dependency-cruiser. | DRV-08 | `npm run coverage`, `npm run arch:check` y CI |
@@ -63,7 +71,7 @@ Ordenados por prioridad (1 = mas valor), el mismo orden de los sprints.
 | RNF-010 | Naturalidad de la voz | La voz de salida replica la emocion detectada (enojo, alegria, preocupacion, amabilidad, formalidad); 7 de cada 10 personas de prueba la califican como comprensible y natural. | DRV-02 | Prueba de escucha con usuarios y audios de `npm run medir:voz` |
 | RNF-011 | Seguridad de la cadena de suministro | 0 vulnerabilidades HIGH o CRITICAL en las dependencias (de produccion y de desarrollo) y 0 secretos en el codigo, salvo excepciones documentadas con fecha de vencimiento. | DRV-03 | Trivy en CI en cada pull request y cada lunes (`.github/workflows/seguridad.yml`) |
 
-## 4. Trazabilidad impacto -> requisito -> driver
+## 4. Trazabilidad de impacto a requisito y driver
 
 | Impacto (mapa de impacto) | Requisitos funcionales | Drivers y RNF |
 | --- | --- | --- |

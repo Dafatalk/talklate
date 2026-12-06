@@ -1,63 +1,75 @@
-# Decisiones de diseño — Schema SurrealDB TalkLate
+# Decisiones del esquema de SurrealDB
 
-Resoluciones frente a ambigüedades del Excel *Modelo de Dominio Enriquecido*.
+Aqui dejamos como resolvimos las ambiguedades del Excel del modelo de dominio enriquecido al
+pasarlo al esquema de SurrealDB.
 
 ## Idioma de los identificadores
 
-- **Tablas y campos en inglés, snake_case** (2026-10-14). El dominio del Excel está en español,
-  pero el schema y el seed usan nombres en inglés para alinearse con la convención de artefactos
-  técnicos. Mapa tabla ES → EN: `pais`→`country`, `lenguaje`→`language`, `usuario`→`user`,
-  `canal`→`channel`, `entonacion`→`tone`, `conversacion`→`conversation`,
-  `lenguaje_por_conversacion`→`conversation_language`, `mensaje_original`→`original_message`,
-  `mensaje_destino`→`translated_message`. `region` ya era inglés.
-- Los **valores de enum** también van en inglés: `delivery_status INSIDE ['Pending','Sent','Delivered','Failed']`.
+El 14/10/2026 decidimos que las tablas y los campos del esquema van en ingles y en snake_case. El
+dominio del Excel esta en espanol, pero el esquema y el seed siguen la convencion de los
+artefactos tecnicos. Las tablas quedaron asi: `pais` es `country`, `lenguaje` es `language`,
+`usuario` es `user`, `canal` es `channel`, `entonacion` es `tone`, `conversacion` es
+`conversation`, `lenguaje_por_conversacion` es `conversation_language`, `mensaje_original` es
+`original_message` y `mensaje_destino` es `translated_message`. `region` ya estaba en ingles.
+
+Los valores de los enum tambien van en ingles, por ejemplo
+`delivery_status INSIDE ['Pending','Sent','Delivered','Failed']`.
 
 ## Identificadores
 
-- **IDs nativos SurrealDB:** se usa `id` del record (`country:uuid`, etc.) en lugar de un campo `identifier` UUID duplicado. Crear con `CREATE table:rand::uuid() SET ...` o dejando que Surreal asigne el id.
-- **Claves de negocio** (email, códigos ISO, nombres de catálogo) se modelan como campos + índices `UNIQUE`, no como PK.
+Usamos el `id` nativo de cada registro de SurrealDB (`country:uuid`, etc.) en vez de un campo
+`identifier` con un UUID repetido. Se crea con `CREATE table:rand::uuid() SET ...` o dejando que
+Surreal asigne el id. Las claves de negocio (correo, codigos ISO, nombres de catalogo) son campos
+con indice `UNIQUE`, no la llave primaria.
 
-## Referencias tipadas (record links)
+## Referencias tipadas
 
-- `language.region` → `record<region>` (Excel traía UUID alfanumérico).
-- `region.country` → `record<country>` (Excel traía UUID alfanumérico).
-- Resto de FKs ya tipadas como objetos de dominio → `record<table>` con nombres snake_case.
+`language.region` pasa a `record<region>` y `region.country` a `record<country>`; en el Excel
+venian como UUID alfanumericos. Las demas llaves foraneas ya eran objetos de dominio y quedaron
+como `record<tabla>` con nombres en snake_case.
 
-## Conversation ↔ ConversationLanguage
+## Conversation y ConversationLanguage
 
-- **Cardinalidad 1:N** modelada solo con `conversation_language.conversation`.
-- **No** se define `conversation_language` (singular) en `conversation`: el Excel lo marca como N:1, pero los datos simulados asocian LC1 y LC2 a la misma “Conversación 1”.
-- Así se evita la relación circular y se alinea con el patrón puente.
+La relacion es 1:N y la modelamos solo con `conversation_language.conversation`. No pusimos un
+campo `conversation_language` en `conversation`: el Excel lo marca como N:1, pero en los datos
+simulados LC1 y LC2 apuntan a la misma "Conversacion 1". Asi evitamos una relacion circular y
+seguimos el patron de tabla puente.
 
-## TranslatedMessage ↔ OriginalMessage
+## TranslatedMessage y OriginalMessage
 
-- Se agrega `translated_message.original_message` como `record<original_message>` (enlace tipado).
-- Se **elimina** el campo de texto libre `mensajeOriginal` del Excel (duplicaba contenido).
-- Se conserva `translated_content`.
-- Motivo: integridad referencial y un solo origen de verdad del contenido original.
+Agregamos `translated_message.original_message` como `record<original_message>` y quitamos el campo
+de texto libre `mensajeOriginal` del Excel, que repetia el contenido. `translated_content` se
+queda. Lo hicimos por integridad referencial y para que el contenido original tenga un solo
+origen.
 
-## User y contraseña
+## User y contrasena
 
-- Se agrega `password_hash` (`string`): aparece en datos simulados y RN-4..RN-9, pero **no** en la lista de atributos del Excel.
-- Solo se almacena el **hash**, nunca plaintext (validación de complejidad en la aplicación).
-- `email` es UNIQUE e identificador de negocio; `birth_date` **no** se trata como identificador (el Excel lo marcaba por error junto con el correo).
-- `birth_date` como `datetime` con ASSERT `<= time::now()`; edad ≥ 13 años (RN-2) se valida en aplicación.
-- `nombre`/`apellido` del Excel → `first_name`/`last_name`.
+Agregamos `password_hash` (`string`). Aparece en los datos simulados y en RN-4 a RN-9, pero no
+estaba en la lista de atributos del Excel. Solo guardamos el hash, nunca la contrasena en texto, y
+la complejidad se valida en la aplicacion.
 
-## Enums y defaults
+`email` es UNIQUE y es el identificador de negocio. `birth_date` no es identificador (el Excel lo
+marcaba por error junto con el correo); es un `datetime` con ASSERT `<= time::now()`, y la edad
+minima de 13 anos (RN-2) se valida en la aplicacion. `nombre` y `apellido` del Excel pasan a
+`first_name` y `last_name`.
 
-- `translated_message.delivery_status`: ASSERT `INSIDE ['Pending','Sent','Delivered','Failed']`, default `'Pending'`.
-- `language.active` default `false`; `tone.active` default `true` (según Excel).
-- `conversation.name` default `'New Conversation'`.
-- `started_at` / `created_at`: `datetime` con default `time::now()` (aunque el Excel tipara a veces solo “Fecha”, las descripciones y datos simulados incluyen hora).
+## Enum y valores por defecto
 
-## Nombres y convenciones
+- `translated_message.delivery_status`: ASSERT `INSIDE ['Pending','Sent','Delivered','Failed']`,
+  por defecto `'Pending'`.
+- `language.active` por defecto `false` y `tone.active` por defecto `true`, como dice el Excel.
+- `conversation.name` por defecto `'New Conversation'`.
+- `started_at` y `created_at` son `datetime` con valor por defecto `time::now()`. El Excel a veces
+  los tipa solo como "Fecha", pero las descripciones y los datos simulados incluyen la hora.
 
-- Tablas y campos en **snake_case inglés**: `birth_date`, `started_at`, `created_at`, `translated_content`, `delivery_status`, `password_hash`, `conversation_language`, etc.
-- `country.code` (sin tilde) en lugar de `código` del Excel, para consistencia ASCII en SurrealQL.
-- Typos del Excel ignorados en schema: “Lenguage”, “Paisales”, etc.
+## Nombres
 
-## Índices UNIQUE
+Tablas y campos en snake_case en ingles: `birth_date`, `started_at`, `created_at`,
+`translated_content`, `delivery_status`, `password_hash`, `conversation_language`, etc. Usamos
+`country.code` en vez del campo "codigo" con tilde del Excel, para que SurrealQL quede en ASCII, e ignoramos los errores de
+escritura del Excel ("Lenguage", "Paisales").
+
+## Indices UNIQUE
 
 | Tabla | Campos |
 |---|---|
@@ -69,19 +81,24 @@ Resoluciones frente a ambigüedades del Excel *Modelo de Dominio Enriquecido*.
 | `region` | `name` + `country` |
 | `conversation_language` | `conversation` + `language` |
 
+El profesor reviso las combinaciones unicas el 02/12/2026 y nos pidio ajustarlas. Ese ajuste esta
+en curso, asi que esta tabla puede cambiar.
+
 ## Datos base del seed (`seed_catalogos.surql`)
 
-- **Alcance regional acotado** a dos contextos: inglés → `country:united_states` / `region:miami`,
-  y español → `country:colombia` / `region:antioquia`.
-- Incluye catálogos (country, region, language, channel, tone) **y** datos transaccionales
-  (user, conversation, conversation_language, original_message, translated_message) que replican
-  las muestras de simulación de `arquitectura/modelo_datos.md` y las RN (email único y válido,
-  solo `password_hash`, edad ≥ 13, unicidad compuesta de region, enum de `delivery_status`).
-- Las traducciones del seed son **conscientes del matiz cultural** (ej. “parcero” → “buddy”),
-  acorde a la visión de TalkLate, no literales palabra por palabra.
+En el seed dejamos solo dos contextos regionales: ingles con `country:united_states` /
+`region:miami` y espanol con `country:colombia` / `region:antioquia`. (Despues cambiamos la region
+de ejemplo de Miami a New York en la app.)
 
-## Fuera de alcance del schema
+El seed trae los catalogos (country, region, language, channel, tone) y tambien datos
+transaccionales (user, conversation, conversation_language, original_message,
+translated_message) que repiten las muestras de simulacion de `arquitectura/modelo_datos.md` y las
+reglas de negocio: correo unico y valido, solo `password_hash`, edad de 13 anos o mas, unicidad
+compuesta de region y el enum de `delivery_status`. Las traducciones del seed tienen en cuenta el
+matiz cultural (por ejemplo, "parcero" pasa a "buddy") y no son palabra por palabra.
 
-- Permisos finos (`PERMISSIONS`) omitidos; aplicar según despliegue.
-- Tokens de sesión / códigos de recuperación: no son entidades del workbook; viven en capa de auth.
-- Herencia: no hay en el dominio.
+## Lo que el esquema no cubre
+
+Los permisos finos (`PERMISSIONS`) los dejamos para cuando se defina el despliegue. Los tokens de
+sesion y los codigos de recuperacion no son entidades del Excel y viven en la capa de
+autenticacion. En el dominio no hay herencia.

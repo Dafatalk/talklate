@@ -1,4 +1,4 @@
-// Caso de uso: reportes de mala traduccion (epica Reportes). Solo usa puertos (Repositorio, Cifrador).
+// Reportes de traducciones malas.
 const { randomUUID } = require('node:crypto');
 const { mal, noEncontrado, conflicto } = require('../dominio/errores');
 const V = require('../dominio/validaciones');
@@ -8,7 +8,7 @@ const ESTADOS = ['abierto', 'revisado', 'descartado'];
 function crearServicioReportes({ repo, cifrador, log }) {
   const formato = (f) => ({ ...f, original: cifrador.descifrar(f.original), traduccion: cifrador.descifrar(f.traduccion) });
 
-  // HU Reportar una mala traduccion: solo las propias y una sola vez
+  // Solo traducciones propias y una vez por mensaje
   async function reportar(usuario, datos) {
     const propio = typeof datos.mensaje_destino_id === 'string' ? await repo.reportes.mensajeDestinoPropio(datos.mensaje_destino_id, usuario.id) : null;
     if (!propio) throw noEncontrado('No encontramos esa traduccion.');
@@ -22,7 +22,6 @@ function crearServicioReportes({ repo, cifrador, log }) {
     return { id, estado: 'abierto', mensaje: 'Gracias por tu reporte. Nos ayuda a mejorar las traducciones.' };
   }
 
-  // HU Revisar los reportes de mala traduccion (administrador)
   async function listar(usuario, estadoEntrada) {
     const estado = ESTADOS.includes(estadoEntrada) ? estadoEntrada : null;
     const filas = await repo.reportes.listar({ estado });

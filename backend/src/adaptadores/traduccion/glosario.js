@@ -1,16 +1,6 @@
-// Glosario cultural: modismos paisa (es-CO) e ingles neoyorquino (en-US) con su equivalente en la
-// otra variedad. Cuando un modismo del glosario aparece en el mensaje, prompt.js lo inyecta al
-// prompt para que el motor (Qwen/Claude) traduzca con contexto cultural en vez de palabra por palabra.
-//
-// Origen de los datos: investigacion con fuente por entrada (campo `source`). Cada entrada trae
-// `native_validated: false` hasta que un hablante nativo la revise, y `sensitive` para cruzar con la
-// matriz de sensibilidad del proyecto. El glosario es opcional: si el archivo falta o no hay
-// coincidencias, el prompt funciona igual, solo sin las pistas culturales.
-//
-// MEJORA FUTURA: hoy el glosario vive en glosario.json (versionado y auditable). Si se quiere
-// editar sin tocar codigo, migrarlo a una tabla SurrealDB `termino_cultural` (schemaless) con su
-// puerto/repositorio en la arquitectura hexagonal; se indexa por el string de locale, asi que es
-// independiente del catalogo de regiones.
+// Busca en glosario.json los modismos que aparecen en el mensaje para que prompt.js se los pase
+// al modelo como pista. Si el archivo no esta, se traduce igual sin pistas.
+// Las entradas tienen native_validated: false hasta que las revise un hablante nativo.
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -21,14 +11,13 @@ try {
   GLOSARIO = [];
 }
 
-// El proyecto solo maneja espanol paisa e ingles neoyorquino. es -> es-CO (Antioquia), en -> en-US.
 function localeDe(codigo) {
   if (codigo === 'es') return 'es-CO';
   if (codigo === 'en') return 'en-US';
   return null;
 }
 
-// Minusculas y sin acentos (\p{M} = marcas combinantes), para comparar sin importar tildes ni mayusculas.
+// \p{M} son las marcas combinantes que quedan sueltas despues de NFD.
 function normalizar(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 }
@@ -46,9 +35,7 @@ function escaparRegex(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// Devuelve, del glosario del locale de origen, los terminos que aparecen como palabra/expresion
-// completa en el texto. Prioriza las expresiones mas largas (mas especificas) y limita la cantidad
-// para no inflar el prompt.
+// Primero las expresiones mas largas, que son mas especificas, y con tope para no inflar el prompt.
 function buscarTerminos(texto, localeOrigen, { limite = 15 } = {}) {
   if (!localeOrigen || !texto) return [];
   const t = normalizar(texto);
@@ -57,8 +44,7 @@ function buscarTerminos(texto, localeOrigen, { limite = 15 } = {}) {
     if (e.locale !== localeOrigen) continue;
     const coincidencia = variantesDe(e.term).find((v) => {
       const n = escaparRegex(normalizar(v));
-      // (s|es)? captura el plural (pola -> polas, parcero -> parceros). No cubre conjugaciones
-      // verbales (camellar -> camellando): esas quedan para la validacion/ampliacion con nativos.
+      // (s|es)? cubre plurales (pola -> polas) pero no conjugaciones (camellar -> camellando).
       return new RegExp(`(^|[^\\p{L}])${n}(s|es)?([^\\p{L}]|$)`, 'u').test(t);
     });
     if (coincidencia) encontrados.push({ ...e, coincidencia });

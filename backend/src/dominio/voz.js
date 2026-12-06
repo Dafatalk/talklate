@@ -1,5 +1,4 @@
-// Como debe sonar la traduccion segun la entonacion detectada (ADR-015). Es dominio puro: no sabe de
-// Azure ni de OpenAI; cada adaptador de sintesis toma de aqui el estilo, la prosodia y la instruccion.
+// Como debe sonar la traduccion segun la entonacion. Lo usan los adaptadores de sintesis.
 
 // Voz neuronal por idioma y pais. Se prefieren voces que aceptan estilos (enojo, alegria, tristeza).
 const VOCES = {
@@ -10,8 +9,8 @@ const VOZ_IDIOMA = { es: 'es-MX-DaliaNeural', en: 'en-US-JennyNeural', fr: 'fr-F
 const PAIS_ISO = { Colombia: 'CO', Mexico: 'MX', Espana: 'ES', Argentina: 'AR', 'Estados Unidos': 'US', 'Reino Unido': 'GB', Francia: 'FR', Brasil: 'BR' };
 const LOCALE_IDIOMA = { es: 'es-CO', en: 'en-US', fr: 'fr-FR', pt: 'pt-BR' };
 
-// estilo: mstts:express-as de Azure (si la voz no lo tiene, Azure lo ignora y queda la prosodia)
-// prosodia: respaldo que se nota en cualquier voz · instruccion: para modelos que siguen indicaciones (gpt-4o-mini-tts)
+// estilo: para Azure (mstts:express-as). prosodia: para voces sin estilos.
+// instruccion: para gpt-4o-mini-tts.
 const EXPRESION = {
   Enojado: { estilo: 'angry', grado: 1.6, tono: '+4%', velocidad: 1.12, volumen: '+15%', instruccion: 'Habla con enojo real: voz firme, tensa y cortante, con enfasis fuerte en las palabras clave.' },
   Alegre: { estilo: 'cheerful', grado: 1.6, tono: '+10%', velocidad: 1.08, volumen: '+5%', instruccion: 'Habla con mucha alegria y entusiasmo, sonriendo, con una entonacion que sube y baja.' },

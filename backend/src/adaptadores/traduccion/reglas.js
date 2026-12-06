@@ -1,7 +1,5 @@
-// Motor de traduccion local (espanol <-> ingles) para demostracion y uso sin internet.
-// Traduce modismos y frases hechas por su equivalente cultural (con variantes por pais destino)
-// y el resto palabra por palabra. Si quedan palabras sin traducir, marca la traduccion como aproximada.
-// Para calidad real se usa motorClaude.js (ver traductor.js).
+// Motor de reglas espanol <-> ingles que funciona sin red. Es el ultimo respaldo de la cadena:
+// solo responde si el texto trae algun modismo del diccionario (ver crearMotorReglas).
 const { normalizar } = require('../../dominio/analisis');
 const { restaurarAcentos } = require('./acentos');
 
@@ -269,7 +267,7 @@ function traducirLocal(texto, origen, destino, paisDestino) {
   const pais = CODIGOS_PAIS.has(paisDestino) ? paisDestino : null;
   let salida = previo;
   let sinTraducir = 0;
-  let frasesUsadas = 0; // cuantas frases/modismos del diccionario matchearon (vs. palabra suelta)
+  let frasesUsadas = 0; // modismos encontrados, sin contar palabras sueltas
   let i = 0;
   while (i < tokens.length) {
     let usado = false;
@@ -311,7 +309,6 @@ function traducirLocal(texto, origen, destino, paisDestino) {
 
 const PARES_LOCALES = ['es>en', 'en>es'];
 
-// Adaptador del puerto MotorTraduccion (ver puertos/index.js): motor de reglas sin red, ultimo de la cadena.
 function crearMotorReglas() {
   return {
     nombre: 'local',
@@ -321,9 +318,8 @@ function crearMotorReglas() {
     async traducir(entrada) {
       const pais = entrada.regionDestino && entrada.regionDestino.paisCodigo;
       const r = traducirLocal(entrada.texto, entrada.origen.codigo, entrada.destino.codigo, pais);
-      // Solo adapta modismos/frases conocidos del diccionario. Sin ninguna coincidencia seria
-      // sustitucion palabra por palabra (el origen del "¿eat go?"): falla honesto para que el
-      // servicio reporte error en vez de entregar una traduccion basura. (Ver ADR-004.)
+      // Sin ningun modismo quedaria una traduccion palabra por palabra (asi salio el "¿eat go?").
+      // Mejor fallar y que el servicio reporte error.
       if (!r.frases) throw new Error('El motor local solo adapta modismos conocidos; sin coincidencias no traduce este texto');
       return r;
     },

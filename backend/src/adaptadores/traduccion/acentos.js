@@ -1,5 +1,5 @@
-// Restaura tildes y enies en el texto en espanol que sale del motor local (las tablas internas
-// se escriben sin tildes para poder compararlas). Se usan escapes unicode a proposito.
+// El diccionario del motor de reglas esta sin tildes; esto se las pone a la salida en espanol.
+// Los escapes unicode son a proposito, para no depender de la codificacion del archivo.
 const PARES = [
   ['donde esta', 'dónde está'], ['que tal', 'qué tal'], ['que mas', 'qué más'], ['que onda', 'qué onda'],
   ['que padre', 'qué padre'], ['como estas', 'cómo estás'], ['como te va', 'cómo te va'], ['cuanto cuesta', 'cuánto cuesta'],

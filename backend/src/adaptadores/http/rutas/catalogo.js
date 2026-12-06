@@ -1,4 +1,3 @@
-// Adaptador HTTP (entrada) del catalogo de idiomas y regiones (aplicacion/catalogo.js).
 const express = require('express');
 const { requerirSesion, requerirAdmin, ruta } = require('../sesion');
 

@@ -1,6 +1,3 @@
-// Adaptador HTTP (entrada) de conversaciones y mensajes: traduce peticiones a llamadas del caso de
-// uso (aplicacion/conversaciones.js). Aqui solo hay HTTP: codigos, Location, paginacion y el limite
-// de mensajes por usuario.
 const express = require('express');
 const { requerirSesion, ruta } = require('../sesion');
 const { crearLimite, porUsuario } = require('../limites');
@@ -43,7 +40,7 @@ module.exports = function rutasConversaciones({ conversaciones, sesiones }) {
     res.status(204).end();
   }));
 
-  // Mensaje por voz: el audio grabado en la app llega en base64 (el cuerpo puede pesar hasta 15 MB)
+  // El audio llega en base64, por eso esta ruta acepta cuerpos de hasta 15 MB
   r.post('/conversaciones/:id/mensajes/voz', limiteMensajes, ruta(async (req, res) => {
     const { conversacionId, ...respuesta } = await conversaciones.enviarMensajeVoz(req.usuario.id, req.params.id, cuerpo(req));
     res.status(201).location(`/api/v1/conversaciones/${conversacionId}/mensajes/${respuesta.mensaje.id}`).json(respuesta);

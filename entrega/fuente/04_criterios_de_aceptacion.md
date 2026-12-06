@@ -1,6 +1,8 @@
 # 4. Criterios de aceptacion - TalkLate
 
-Cada criterio se comprueba en la app o en las pruebas automaticas de `backend/test`. Tambien estan en la hoja Entregables de `anexos/Mapa_de_Impacto.xlsx`.
+Con los criterios de aceptacion decidimos cuando una historia esta terminada. Los escribimos junto con las historias, en la hoja Entregables de `anexos/Mapa_de_Impacto.xlsx`, y cada uno se puede comprobar en la app o en las pruebas automaticas de `backend/test`. Usamos el formato Dado / Cuando / Entonces cuando hay una situacion de por medio, y una frase corta cuando el criterio es una regla simple, como un largo maximo o una edad minima.
+
+Algunos criterios cambiaron a medida que cambiaba el producto. Los de HU0001 y HU0004 hablaban de dictar con el teclado del celular y de escuchar la voz del dispositivo; en noviembre los pusimos al dia con lo que hace la app hoy: grabar el mensaje, transcribirlo con Whisper en el servidor y reproducir la traduccion con la voz de ElevenLabs, dejando la voz del celular como respaldo. El criterio 5 de HU0015 y toda HU0026 salen de la Ley 1581 de 2012: el consentimiento al registrarse y el derecho a borrar la cuenta.
 
 ## Traduccion de mensajes
 

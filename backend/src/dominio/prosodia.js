@@ -1,7 +1,5 @@
-// Prosodia: COMO se dijo un mensaje de voz (no QUE se dijo). La app mide el volumen mientras graba
-// (expo-audio da el nivel en dB cada 100 ms) y el servidor conoce el texto transcrito; con eso se
-// estiman intensidad, variacion y velocidad, y de ahi una entonacion del catalogo. Es heuristico y se
-// combina con el tono del texto: lo que dicen las palabras manda; la voz decide cuando el texto es neutro.
+// Saca una entonacion de como se dijo el mensaje: volumen que mide la app al grabar (expo-audio da
+// dB cada 100 ms) y palabras por segundo segun la transcripcion.
 
 const limitar = (x, min, max) => Math.min(max, Math.max(min, x));
 const numero = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -45,10 +43,8 @@ function combinarTono(tonoTexto, prosodia) {
   return (prosodia && prosodia.tono) || tonoTexto || 'Neutral';
 }
 
-// Genero aproximado por la agudeza (frecuencia fundamental, Hz) de la voz: la voz masculina suele
-// estar por debajo de ~160 Hz y la femenina por encima de ~180 Hz. La banda intermedia es ambigua
-// (mujeres de voz grave, hombres de voz aguda) y se deja SIN decidir (null) para no equivocarse.
-// Es solo un apoyo para elegir la voz de salida; no determina la identidad de genero de la persona.
+// Voces masculinas suelen estar por debajo de ~160 Hz y femeninas por encima de ~180 Hz. Entre las
+// dos hay voces de ambos, asi que ahi se devuelve null. Solo se usa para elegir la voz de salida.
 function generoPorPitch(f0) {
   if (typeof f0 !== 'number' || !Number.isFinite(f0) || f0 <= 0) return null;
   if (f0 < 160) return 'hombre';

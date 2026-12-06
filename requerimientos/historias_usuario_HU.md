@@ -2,6 +2,12 @@
 
 Salen de la hoja Entregables de `Mapa de Impacto.xlsx`. Cada entregable es una epica (modulo del sistema) que se abre en varias historias. Formato: Como / Necesito poder / Para. Prioridad por valor para el negocio; talla y horas por historia; sprint de un mes (120 horas).
 
+## Como escribimos las historias
+
+Las historias las fuimos escribiendo por partes. Las dos primeras (ingresar el mensaje hablando y escribiendo) las redactamos con el profe en la mentoria del 15 de agosto de 2026, mientras armabamos el mapa de impacto. A comienzos de octubre abrimos el resto de entregables y llegamos a 22 historias; cuando convertimos los entregables en epicas quedaron 25, y el 14 de octubre agregamos HU0026 (eliminar mi cuenta) para cumplir con el derecho al olvido de la Ley 1581 de 2012. Una regla que nos costo al principio fue escribir siempre en lenguaje del usuario: "como desarrollador necesito definir la base de datos" no es una historia. El profe nos lo explico con el ejemplo del cajero automatico, donde la persona pide y recibe la plata sin saber que por debajo se valida el saldo y la clave. Tambien aprendimos a usar el "Para" como prueba: si el "Para" de una historia no encaja con ningun impacto del mapa, lo que falta es un impacto, no que la historia este mal.
+
+Las agrupamos por epica para que se vea en que parte de la app vive cada una. Debajo de cada historia dejamos su prioridad (1 es la de mas valor), la talla con sus horas, el sprint en que la planeamos y una frase corta de por que genera valor. El orden por valor completo esta en el mapa de impacto y en la planificacion de sprints.
+
 ## Traduccion de mensajes
 
 **HU0001** - Como Cliente Traductor, necesito poder ingresar mi mensaje hablando, para interactuar facil y rapidamente con personas que hablan otro idioma, traduciendo cada mensaje en tiempo real y conservando el contexto cultural, el tono y los modismos.

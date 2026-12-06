@@ -5,13 +5,11 @@ const fs = require('node:fs');
 const { ErrorNegocio, cuerpoError } = require('../../dominio/errores');
 const log = require('../../compartido/log');
 
-// CORS con origenes explicitos (convenciones/seguridad.md seccion 7). Las apps nativas no envian Origin.
+// Las apps nativas no mandan Origin, asi que CORS solo aplica a la version web.
 const ORIGENES = (process.env.CORS_ORIGENES || 'http://localhost:8081,http://127.0.0.1:8081,http://localhost:19006')
   .split(',').map((o) => o.trim()).filter(Boolean);
 
-// Adaptador HTTP (entrada) de la arquitectura hexagonal (ADR-013). crearApp(servicios, opciones):
-// servicios son los casos de uso ya armados por composicion.js; esta capa solo traduce HTTP.
-// opciones.saludDb: fn async opcional que informa el estado de la base para /health.
+// servicios viene de composicion.js. opciones.saludDb informa el estado de la base para /health.
 function crearApp(servicios, opciones = {}) {
   const app = express();
   app.disable('x-powered-by');
@@ -24,7 +22,6 @@ function crearApp(servicios, opciones = {}) {
   const jsonVoz = express.json({ limit: '15mb' });
   app.use((req, res, next) => (/\/mensajes\/voz$/.test(req.path) ? jsonVoz : json)(req, res, next));
 
-  // Health check (convenciones/api-rest.md seccion 8): incluye el estado de SurrealDB
   app.get('/health', async (_req, res) => {
     let db = { ok: true };
     if (opciones.saludDb) {
@@ -33,7 +30,6 @@ function crearApp(servicios, opciones = {}) {
     res.status(db.ok === false ? 503 : 200).json({ ok: db.ok !== false, servicio: 'talklate', version: 'v1', motores_traduccion: servicios.traduccion.cadena(), transcripcion_voz: !!(servicios.transcriptor && servicios.transcriptor.disponible()), voz_natural: servicios.voz ? servicios.voz.motores() : [], db });
   });
 
-  // Documentacion OpenAPI 3.0 (convenciones/api-rest.md seccion 9)
   const especificacion = path.join(__dirname, '..', '..', '..', 'openapi.yaml');
   app.get('/api/v1/openapi.yaml', (_req, res) => res.type('text/yaml').send(fs.readFileSync(especificacion, 'utf8')));
   try {

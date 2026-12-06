@@ -1,5 +1,4 @@
-// Adaptador del puerto Hasheador (ver puertos/index.js) con bcrypt: guarda contrasenas y codigos de
-// recuperacion como hash con sal, y los compara sin revelar el valor original (ADR-006, ADR-010).
+// Hash de contrasenas y codigos de recuperacion con bcrypt.
 const bcrypt = require('bcryptjs');
 
 function crearHasheadorBcrypt() {

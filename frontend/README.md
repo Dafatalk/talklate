@@ -1,8 +1,24 @@
 # TalkLate - App movil (Expo / React Native)
 
-Frontend de TalkLate, adaptado del template **Luna** (`componentes/template/native-luna`). Mantiene su sistema de
-componentes (Header, Button, Chip, Input, ThemedText, tema claro/oscuro con NativeWind) y reemplaza las vistas
-del chatbot por las de TalkLate.
+Esta es la app de TalkLate. No la disenamos desde cero: partimos del template de UI **Luna**
+(`componentes/template/native-luna`), un chatbot hecho en Expo que compramos para tener una interfaz consistente sin
+disenar cada pantalla (ADR-007). Le quitamos las vistas del chatbot y pusimos las de TalkLate, pero conservamos su
+sistema de componentes y su tema claro y oscuro con NativeWind.
+
+## Que viene del template y que hicimos nosotros
+
+Conviene tenerlo claro porque buena parte de las utilidades de la app no son nuestras:
+
+- **Igual que en Luna:** `components/Avatar`, `Button`, `Chip`, `DrawerButton`, `Header`, `ThemeScroller`,
+  `ThemeToggle`, `ThemedText`, `components/forms/Switch`, todo `utils/` (`BackHandlerManager`, `date`, `useShadow`),
+  `lib/utils.ts`, los contextos de tema y del menu lateral (`ThemeContext`, `ThemeColors`, `DrawerContext`), y la
+  configuracion de estilos (`global.css`, `tailwind.config.js`).
+- **De Luna, con cambios nuestros:** `AnimatedView`, `CustomDrawerContent`, `Icon`, `forms/DatePicker`,
+  `forms/Input` y `app/hooks/useThemedNavigation`.
+- **Escrito para TalkLate:** las pantallas de `app/`, todo `components/talklate/` (ChatView, MessageBubble,
+  TranslatorInput, BurbujaVoz, NuevaConversacion, entre otros), `Flag`, `Glass`, `forms/SelectField`, los contextos
+  de sesion e historial (`AuthContext`, `ConversacionesContext`), `useDebounce` y la carpeta `lib/` salvo `utils.ts`
+  (`api.ts`, `grabacion.ts`, `voz.ts`, `reglas.ts`, `buscar.ts`).
 
 ## Pantallas
 
@@ -21,6 +37,9 @@ del chatbot por las de TalkLate.
 
 ## Como correrla
 
+La forma en que la probamos nosotros es en el celular, con Expo Go. Lo mas facil es usar `./run-talklate.sh` desde
+la raiz del repositorio: levanta el backend y Expo en la red local y muestra el QR. A mano seria asi:
+
 ```bash
 # 1. Backend (en otra terminal): ver ../backend/README.md
 cd ../backend && npm install && npm start
@@ -28,8 +47,8 @@ cd ../backend && npm install && npm start
 # 2. App
 cd frontend
 npm install --legacy-peer-deps
-npm run web        # navegador (la forma mas rapida de probar, incluye dictado por voz en Chrome)
 npm start          # Expo: escanea el QR con Expo Go (celular y computador en la misma red wifi)
+npm run web        # navegador, util para revisar pantallas rapido
 ```
 
 La app encuentra el backend sola: en web usa `http://<host>:3000/api`; en Expo Go usa la IP del computador
@@ -39,7 +58,8 @@ La sesion usa un token de acceso corto y un token de refresco: la app renueva el
 la contrasena. Para probar la version web desde otra direccion que no sea `localhost:8081`, agrega esa direccion a
 `CORS_ORIGENES` en el backend.
 
-Usuario administrador de prueba: `dafa123.daf@gmail.com` / `Admin123!` (se crea al arrancar el backend).
+El usuario administrador se crea al arrancar el backend con el correo y la contrasena de las variables de entorno
+`ADMIN_CORREO` y `ADMIN_PASSWORD` (ver `backend/README.md`).
 
 ## La otra persona (Interlocutor)
 
@@ -48,11 +68,12 @@ escribe en su idioma y su respuesta se traduce al idioma del usuario.
 
 ## Voz
 
-- **Escuchar la traduccion:** `expo-speech` (funciona en celular y navegador). El tono detectado cambia el tono y
-  la velocidad de la voz.
-- **Hablar:** en el navegador (Chrome) el boton del microfono dicta con la API de reconocimiento de voz. En celular
-  (Expo Go) se usa el microfono del teclado para dictar y el mensaje se envia por el canal de voz.
-  Reconocimiento de voz nativo dentro de la app queda pendiente (ver `arquitectura/decisiones.md`).
+- **Hablar:** la app graba con `expo-audio` (`lib/grabacion.ts`), mide el volumen mientras graba y manda el audio
+  al backend, que lo transcribe con Whisper (ADR-014). La pantalla del traductor abre en la burbuja animada: se toca,
+  se habla y al quedar 1.5 s en silencio la grabacion se envia sola.
+- **Escuchar la traduccion:** `lib/voz.ts` pide primero la voz natural del servidor (ElevenLabs, con la emocion del
+  mensaje, ADR-019). Si el servidor no tiene voz configurada, usa la voz del celular (`expo-speech`) y ajusta el tono
+  y la velocidad segun la entonacion.
 
 ## Verificacion
 
@@ -61,3 +82,20 @@ npm test              # reglas de la app (validaciones del registro, idioma de e
 npm run typecheck     # TypeScript
 npm run export:web    # compila la app para web (sirve para comprobar que todo empaqueta)
 ```
+
+Estas pruebas cubren la logica de `lib/reglas.ts`, no las pantallas. Las pantallas las probamos a mano en el celular
+con Expo Go, y la prueba de Playwright de `e2e/` recorre la version web.
+
+## Problemas tipicos
+
+- **`npm install` falla por dependencias en conflicto:** hay que instalar con `--legacy-peer-deps`, como en los
+  comandos de arriba (asi lo hace tambien `run-talklate.sh`).
+- **Expo Go no abre la app o se queda cargando:** el celular y el computador tienen que estar en la misma red wifi.
+  Si el QR no aparece, `run-talklate.sh` avisa que no pudo detectar la IP; Expo imprime su propio QR mas abajo.
+- **La app abre pero no carga nada o no deja iniciar sesion:** el backend no esta corriendo o el celular no lo alcanza.
+  Revisa que responda `http://<ip-del-computador>:3000/health` desde el navegador del celular, o fija la direccion con
+  `EXPO_PUBLIC_API_URL`.
+- **En el navegador sale un error de CORS:** la direccion desde donde se abre la app no esta en `CORS_ORIGENES`.
+- **El boton de hablar responde que la transcripcion no esta configurada:** el backend no tiene Whisper
+  (`TRANSCRIPCION_URL`). Se puede escribir mientras tanto.
+- **La traduccion suena robotica:** el backend no tiene ElevenLabs configurado y la app esta usando la voz del celular.

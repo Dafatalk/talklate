@@ -1,5 +1,5 @@
-// Analisis ligero del mensaje: idioma, tono (entonacion) y region/acento de origen.
-// Es heuristico y funciona sin internet; con Claude (motorClaude) estas senales las da el modelo.
+// Adivina idioma, tono y region de un mensaje con reglas simples, sin red. Si el modelo de
+// traduccion devuelve tono o region, se usa lo del modelo.
 
 const quitarTildes = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const normalizar = (s) => quitarTildes(s.toLowerCase());
@@ -30,7 +30,6 @@ const SENALES = {
   Formal: ['estimado', 'atentamente', 'cordialmente', 'usted', 'dear sir', 'dear madam', 'sincerely', 'regards', 'respectfully', 'would you kindly'],
 };
 
-// Devuelve el nombre de una entonacion del catalogo
 function detectarTono(texto) {
   const t = ' ' + normalizar(texto) + ' ';
   const letras = texto.replace(/[^A-Za-z]/g, '');
@@ -47,7 +46,7 @@ function detectarTono(texto) {
   return mejor;
 }
 
-// Regiones de origen segun regionalismos (nombre de la region y pais, como estan en el catalogo)
+// Los nombres tienen que coincidir con los del catalogo
 const REGIONALISMOS = [
   { region: 'Antioquia', pais: 'Colombia', claves: ['parce', 'parcero', 'paisa', 'chimba', 'bacano', 'ponerse las pilas', 'pilas', 'de una', 'que pena', 'mamado', 'a la orden', 'dar papaya', 'berraco', 'gonorrea'] },
   { region: 'Ciudad de Mexico', pais: 'Mexico', claves: ['wey', 'guey', 'chido', 'padrisimo', 'que onda', 'ahorita', 'no manches', 'neta', 'chamba', 'platicar', 'andale'] },

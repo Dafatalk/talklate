@@ -1,10 +1,8 @@
-// Adaptador del puerto Sintetizador con ElevenLabs (nube): TTS multilingue con voces clonadas/disenadas
-// que preservan acentos regionales (ej. paisa, New York). La emocion va en voice_settings: menos estabilidad
-// = mas expresividad; mas estilo = exagera modismos. La velocidad sale del tono/ritmo (ADR-015).
-// Las voces se eligen por locale: voces = { 'es-CO': id_paisa, 'en-US': id_newyork, es: ..., en: ..., default: ... }.
+// ElevenLabs, con voces de acento paisa y de New York. voces = { 'es-CO': ..., 'en-US': ..., es, en, default },
+// cada una un id o un par { hombre, mujer }.
 const { expresionPara, localeVoz } = require('../../dominio/voz');
 
-// voice_settings por tono. stability baja da variacion tonal (el "cantado" regional); style exagera.
+// Con stability baja se nota mas el "cantado" regional; style alto exagera la emocion.
 const AJUSTE = {
   Enojado: { stability: 0.32, style: 0.45 },
   Alegre: { stability: 0.35, style: 0.40 },
@@ -25,7 +23,6 @@ function crearSintetizadorElevenLabs({
 } = {}) {
   const defecto = generoDefault === 'mujer' ? 'mujer' : 'hombre';
   const tieneVoz = (v) => !!v && (typeof v === 'string' ? true : Object.values(v).some(Boolean));
-  // Cada voz puede ser un id (string) o un par { hombre, mujer }; se elige por locale y genero del hablante.
   function voiceIdPara(idioma, pais, genero) {
     const set = voces[localeVoz(idioma, pais)] || voces[idioma];
     if (set && typeof set === 'object') {

@@ -1,11 +1,6 @@
-// Repositorio (adaptadores) sobre SurrealDB — fuente de verdad del backend.
-// Adaptador del puerto Repositorio (ver puertos/index.js): misma superficie que el adaptador SQLite.
-//
-// Idioma: las TABLAS y CAMPOS en SurrealDB estan en INGLES; el API/dominio usan
-// claves en espanol. El adaptador traduce: en lecturas con alias `columna AS clave_es`
-// y en escrituras usando los nombres de columna en ingles. Los VALORES de enum se
-// mantienen en espanol (origen/destino, usuario/interlocutor, Pendiente.., abierto..)
-// porque la logica de negocio y el API los usan tal cual.
+// Repositorio sobre SurrealDB, con los mismos metodos que el de SQLite.
+// Las tablas y columnas estan en ingles y el resto del backend usa claves en espanol, por eso
+// las lecturas usan `columna AS clave`. Los valores de enum (origen, Pendiente...) quedan en espanol.
 const fs = require('node:fs');
 const path = require('node:path');
 const bcrypt = require('bcryptjs');
@@ -14,8 +9,7 @@ const S = require('./cliente');
 
 const ESQUEMA = fs.readFileSync(path.join(__dirname, '..', '..', '..', '..', 'db', 'surreal', 'schema.surql'), 'utf8');
 
-// Alcance del proyecto: solo espanol (Colombia/Antioquia) e ingles (EE.UU./New York).
-// Nombres de catalogo (datos) en espanol; ambos idiomas activos.
+// Semilla del MVP: espanol de Antioquia e ingles de New York.
 const PAISES = [['Colombia', 'CO'], ['Estados Unidos', 'US']];
 const REGIONES = [
   ['Antioquia', 'Colombia', ['es']],
@@ -27,8 +21,7 @@ const CANALES = ['Texto', 'Voz'];
 
 const { lit, rid, idPlano } = S;
 
-// --- helpers de construccion ----------------------------------------------------------
-// `campos` ya trae claves con el nombre de columna en INGLES.
+// `campos` ya viene con los nombres de columna en ingles.
 function sets(campos) {
   return Object.entries(campos)
     .filter(([, v]) => v !== undefined)
@@ -42,7 +35,6 @@ function planoId(fila) {
   return fila;
 }
 
-// Crea un registro (tabla en ingles) y devuelve { id } con el id de negocio.
 async function crearRegistro(tabla, id, campos) {
   const f = await S.fila(`CREATE ${lit(rid(tabla, id))} SET ${sets(campos)} RETURN AFTER;`);
   return { id: idPlano(f && f.id) };
@@ -53,10 +45,9 @@ async function contar(tabla, where = '') {
   return f ? f.n : 0;
 }
 
-// --- inicializacion (esquema + semilla, idempotente) ----------------------------------
 async function inicializar() {
   await S.conectar();
-  await S.consulta(ESQUEMA); // DEFINE ... IF NOT EXISTS (idempotente)
+  await S.consulta(ESQUEMA); // usa IF NOT EXISTS, se puede correr varias veces
   await sembrar();
 }
 
@@ -108,10 +99,8 @@ async function sembrar() {
   }
 }
 
-// Campos del usuario (ingles AS espanol) para lecturas
 const SEL_USUARIO = 'first_name AS nombre, last_name AS apellido, email AS correo, password_hash, birth_date AS fecha_nacimiento, role AS rol, data_consent AS consentimiento_datos, created_at AS creado, id';
 
-// --- usuarios -------------------------------------------------------------------------
 const usuarios = {
   async crear(u) {
     return crearRegistro('user', u.id, {
@@ -126,7 +115,7 @@ const usuarios = {
   async porId(id) {
     return planoId(await S.fila(`SELECT ${SEL_USUARIO} FROM ${lit(rid('user', id))};`));
   },
-  // Datos minimos para la sesion (sin password_hash)
+  // Sin password_hash
   async paraSesion(id) {
     return planoId(await S.fila(`SELECT first_name AS nombre, last_name AS apellido, email AS correo, birth_date AS fecha_nacimiento, role AS rol, id FROM ${lit(rid('user', id))};`));
   },
@@ -157,7 +146,6 @@ const usuarios = {
   },
 };
 
-// --- tokens de refresco ---------------------------------------------------------------
 const tokens = {
   async crear({ id, usuario_id, hash, expira }) {
     return crearRegistro('refresh_token', id, { user: rid('user', usuario_id), hash, expires_at: expira, revoked: false });
@@ -166,7 +154,7 @@ const tokens = {
     const f = await S.fila(`SELECT revoked AS revocado, expires_at AS expira, meta::id(user) AS usuario_id, id FROM refresh_token WHERE hash = ${lit(hash)} LIMIT 1;`);
     return planoId(f);
   },
-  // Revoca y devuelve el token en un solo paso: si dos pedidos usan el mismo token, solo uno lo obtiene.
+  // En un solo paso para que si llegan dos pedidos con el mismo token solo uno lo obtenga.
   async consumir(hash, ahora) {
     try {
       const f = await S.fila(`UPDATE refresh_token SET revoked = true WHERE hash = ${lit(hash)} AND revoked = false AND expires_at >= ${lit(ahora)} RETURN BEFORE;`);
@@ -184,7 +172,6 @@ const tokens = {
   },
 };
 
-// --- sesiones revocadas (JWT jti) -----------------------------------------------------
 const sesiones = {
   async agregar(jti, expira) {
     await S.consulta(`UPSERT ${lit(rid('revoked_session', jti))} SET jti = ${lit(jti)}, expires_at = ${lit(expira)};`);
@@ -197,7 +184,6 @@ const sesiones = {
   },
 };
 
-// --- recuperaciones -------------------------------------------------------------------
 const recuperaciones = {
   async invalidarDeUsuario(usuario_id) {
     await S.consulta(`UPDATE password_reset SET used = true WHERE user = ${lit(rid('user', usuario_id))};`);
@@ -213,7 +199,6 @@ const recuperaciones = {
   },
 };
 
-// --- mapas de catalogo (tablas chicas) para resolver links en memoria -----------------
 async function mapas() {
   const [paises, regiones, lenguajes, canales, entonaciones] = await Promise.all([
     S.filas('SELECT name AS nombre, code AS codigo, id FROM country;'),
@@ -230,7 +215,6 @@ async function mapas() {
   return { pById, rById, lById, cById, eById };
 }
 
-// --- catalogo (idiomas, regiones, paises, entonaciones, canales) ----------------------
 const catalogo = {
   async obtener({ todos }) {
     const { pById, rById } = await mapas();
@@ -327,7 +311,6 @@ const catalogo = {
   },
 };
 
-// --- conversaciones + conversation_language -------------------------------------------
 const conversaciones = {
   async crearConfigurada({ convId, nombre, usuarioId, fecha, destino, origen }) {
     const stmts = ['BEGIN TRANSACTION;'];
@@ -390,7 +373,6 @@ const conversaciones = {
   },
 };
 
-// --- mensajes (original + destino) ----------------------------------------------------
 const mensajes = {
   async deConversacion(convId) {
     const { cById, eById } = await mapas();
@@ -436,7 +418,6 @@ const mensajes = {
   },
 };
 
-// --- reportes -------------------------------------------------------------------------
 function selectReporte(where) {
   return `SELECT reason AS motivo, suggestion AS sugerencia, status AS estado, admin_note AS nota_admin, created_at AS fecha,
     translated_message AS md_ref,
@@ -487,7 +468,6 @@ const reportes = {
   },
 };
 
-// --- problemas generales de la app -------------------------------------------------------
 function selectProblema(where) {
   return `SELECT category AS categoria, description AS descripcion, contact AS contacto,
     status AS estado, admin_note AS nota_admin, created_at AS fecha,

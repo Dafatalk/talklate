@@ -4,7 +4,7 @@
 
 **Version:** 1.0 (29/10/2026)
 
-La arquitectura de TalkLate en notacion C4:
+Usamos la notacion C4 porque nos deja contar la arquitectura de afuera hacia adentro y con el nivel de detalle que necesita cada lector. Quien solo quiere saber con que servicios habla TalkLate se queda en el nivel 1; quien va a tocar el codigo baja hasta el nivel 3. Los primeros diagramas los hicimos en draw.io cuando decidimos el stack, y despues los fuimos corrigiendo cada vez que cambio una pieza grande: la voz paso por Azure, OpenAI y VoiceStudio antes de quedar en ElevenLabs (ADR-019), y el 12/11 Claude Sonnet en Google Vertex AI paso a ser el motor de traduccion principal (ADR-020). Qwen en Ollama aparece con linea punteada porque el adaptador sigue en el codigo y se puede activar con `TRADUCTOR`, pero no es la configuracion con la que corremos hoy.
 
 - **Nivel 1 - Contexto:** quien usa TalkLate y con que sistemas externos habla.
 - **Nivel 2 - Contenedores:** las piezas que forman TalkLate y como se comunican.
@@ -100,12 +100,14 @@ flowchart LR
 
 ## Tabla de elementos
 
+Los diagramas resumen mucho en cada caja, asi que dejamos por escrito que es cada elemento, con que tecnologia lo construimos y que datos recibe. Esta ultima columna nos importa sobre todo para los servicios en la nube, porque es lo que declaramos en la politica de tratamiento de datos.
+
 | Elemento | Tipo | Tecnologia | Descripcion |
 | --- | --- | --- | --- |
 | Cliente Traductor | Persona | - | Dueno del celular. Usa la app para traducir sus conversaciones. |
 | Interlocutor | Persona | - | La otra persona de la conversacion. No instala la app; responde con el celular del Cliente Traductor. |
 | Administrador | Persona | - | Gestiona el catalogo de idiomas y revisa reportes. |
-| TalkLate | Sistema | - | Traduccion en tiempo real que considera contexto, emociones, jerga e intencion. |
+| TalkLate | Sistema | - | Traduccion por turnos que considera contexto, emociones, jerga e intencion. |
 | App movil | Contenedor | Expo / React Native (iOS, Android y web) | Burbuja de voz animada y modo chat. Graba la voz, muestra y reproduce traducciones. |
 | API TalkLate | Contenedor | Node.js 22 + Express, arquitectura hexagonal | REST en `/api/v1`. Transcribe, estima la entonacion, traduce y sintetiza la voz con emocion. |
 | Base de datos | Contenedor | SurrealDB 3.x (SQLite solo en pruebas) | Usuarios, conversaciones, catalogo y reportes. Mensajes cifrados con AES-256-GCM. |
@@ -118,6 +120,8 @@ flowchart LR
 | Microfono y voz del dispositivo | Sistema externo (en el cliente) | expo-audio, expo-speech | Graba el mensaje y reproduce la voz de respaldo. |
 
 ## Comunicaciones principales
+
+Esta tabla la usamos para revisar tiempos limite y respaldos: cada flecha que sale de la API es un punto donde algo puede fallar o tardar, y ahi es donde pusimos el Circuit Breaker, los tiempos limite y las alternativas.
 
 | Origen | Destino | Protocolo | Detalle |
 | --- | --- | --- | --- |

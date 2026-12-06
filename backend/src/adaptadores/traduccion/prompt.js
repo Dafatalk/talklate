@@ -1,9 +1,6 @@
 const { buscarTerminos, localeDe } = require('./glosario');
 
-// Arma las lineas de glosario cultural: los modismos del glosario que aparecen en el mensaje, con su
-// equivalente natural en la variedad destino y un ejemplo real de uso (few-shot tomado del diccionario,
-// ver glosario.json). Asi el motor sabe como lo diria un nativo y no traduce literal. Si no hay
-// coincidencias no agrega nada. (Ver glosario.js.)
+// Modismos del mensaje con su equivalente y un ejemplo de uso, para que el modelo no traduzca literal.
 function lineasGlosario({ texto, origen, destino }) {
   const matches = buscarTerminos(texto, localeDe(origen.codigo));
   if (!matches.length) return [];
@@ -20,9 +17,7 @@ function lineasGlosario({ texto, origen, destino }) {
   ];
 }
 
-// Prompt comun para los motores de IA (Qwen y Claude): transcreacion cultural, no traduccion literal.
-// Es agnostico al par de idiomas: el origen, el destino y sus regiones llegan de la configuracion de la
-// conversacion (no se hardcodean).
+// Mismo prompt para Qwen y Claude. Los idiomas y regiones salen de la conversacion.
 function armarPrompt({ texto, origen, destino, regionDestino, regionOrigen, tonos, prosodia }) {
   const dest = destino.nombre || destino.codigo;
   return [
@@ -44,10 +39,10 @@ function armarPrompt({ texto, origen, destino, regionDestino, regionOrigen, tono
   ].join('\n');
 }
 
-// La salida del modelo es entrada no confiable: solo se aceptan textos, con largo acotado
+// No confiamos en lo que devuelve el modelo: solo textos y con largo maximo
 const textoAcotado = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 
-// Lee el JSON de la respuesta aunque el modelo lo envuelva en texto o en un bloque de codigo
+// A veces el modelo envuelve el JSON en texto o en un bloque de codigo
 function leerRespuesta(bruto, tonos) {
   const t = String(bruto || '').trim();
   const ini = t.indexOf('{');
@@ -67,7 +62,6 @@ function leerRespuesta(bruto, tonos) {
   };
 }
 
-// La region destino llega como objeto { nombre, paisCodigo }; al prompt solo le sirve el nombre
 function paraPrompt(entrada) {
   const r = entrada.regionDestino;
   return { ...entrada, regionDestino: r && typeof r === 'object' ? r.nombre : r };

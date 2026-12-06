@@ -1,4 +1,3 @@
-// Adaptador HTTP (entrada) de los problemas generales de la app (aplicacion/problemas.js).
 const express = require('express');
 const { requerirSesion, requerirAdmin, ruta } = require('../sesion');
 const { paginar } = require('../../../aplicacion/paginacion');
@@ -8,7 +7,7 @@ module.exports = function rutasProblemas({ problemas, sesiones }) {
   const r = express.Router();
   r.use(['/problemas', '/admin'], requerirSesion(sesiones));
 
-  // Evita llenar la base de reportes: 10 por hora por usuario (configurable)
+  // Para que no llenen la base de reportes
   const limite = crearLimite({ maximo: Number(process.env.LIMITE_PROBLEMAS_POR_HORA) || 10, ventanaMs: 60 * 60 * 1000, clave: porUsuario, mensaje: 'Enviaste muchos reportes. Intenta de nuevo mas tarde.' });
 
   r.post('/problemas', limite, ruta(async (req, res) => {

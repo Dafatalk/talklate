@@ -1,5 +1,4 @@
-// Caso de uso: catalogo de idiomas y regiones (epica Administracion de idiomas y regiones).
-// Solo usa el puerto Repositorio; no conoce HTTP.
+// Idiomas y regiones. Solo el administrador puede modificarlos.
 const { randomUUID } = require('node:crypto');
 const { mal, conflicto, noEncontrado } = require('../dominio/errores');
 const V = require('../dominio/validaciones');
@@ -13,10 +12,9 @@ function crearServicioCatalogo({ repo, log }) {
     for (const id of ids) if (!(await repo.catalogo.existeLenguaje(id))) throw mal('Uno de los idiomas indicados no existe.');
   }
 
-  // HU Consultar idiomas disponibles (el administrador puede ver tambien los inactivos)
+  // El administrador puede ver tambien los inactivos
   const consultar = (usuario, verTodos) => repo.catalogo.obtener({ todos: usuario.rol === 'admin' && verTodos });
 
-  // HU Agregar un idioma (combinaciones unicas: nombre y codigo)
   async function crearIdioma(usuario, datos) {
     const nombre = V.texto(datos.nombre);
     const codigo = V.texto(datos.codigo).toLowerCase();
@@ -30,7 +28,7 @@ function crearServicioCatalogo({ repo, log }) {
     return idiomaCompleto(id);
   }
 
-  // HU Activar o desactivar un idioma (y renombrarlo o cambiar sus regiones)
+  // Tambien sirve para renombrarlo o cambiar sus regiones
   async function modificarIdioma(usuario, id, datos) {
     const idioma = await repo.catalogo.lenguajePorId(id);
     if (!idioma) throw noEncontrado('No encontramos ese idioma.');
@@ -49,7 +47,7 @@ function crearServicioCatalogo({ repo, log }) {
     return idiomaCompleto(idioma.id);
   }
 
-  // HU Agregar una region (combinacion unica: nombre dentro del pais)
+  // El nombre no se puede repetir dentro del mismo pais
   async function crearRegion(usuario, datos) {
     const nombre = V.texto(datos.nombre);
     const paisNombre = V.texto(datos.pais);

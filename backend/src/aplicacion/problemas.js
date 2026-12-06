@@ -1,4 +1,4 @@
-// Caso de uso: problemas generales de la app reportados por el usuario. Solo usa puertos (Repositorio).
+// Problemas generales de la app que reportan los usuarios.
 const { randomUUID } = require('node:crypto');
 const { mal, noEncontrado } = require('../dominio/errores');
 const V = require('../dominio/validaciones');
@@ -6,7 +6,6 @@ const V = require('../dominio/validaciones');
 const ESTADOS = ['abierto', 'revisado', 'descartado'];
 
 function crearServicioProblemas({ repo, log }) {
-  // HU Reportar un problema general: cualquier usuario autenticado puede reportar
   async function reportar(usuario, datos) {
     const descripcion = V.texto(datos.descripcion);
     if (descripcion.length < 5 || descripcion.length > 1000)
@@ -19,7 +18,6 @@ function crearServicioProblemas({ repo, log }) {
     return { id, mensaje: 'Gracias, recibimos tu reporte.' };
   }
 
-  // HU Revisar los problemas generales (administrador)
   async function listar(usuario, estadoEntrada) {
     const estado = ESTADOS.includes(estadoEntrada) ? estadoEntrada : null;
     const filas = await repo.problemas.listar({ estado });

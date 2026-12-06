@@ -9,16 +9,21 @@ componentes internos: que piezas lo forman, de que se encarga cada una y como se
 Solo se detalla este contenedor: la App movil se describe en `07_arquitectura.md` (seccion 5.2)
 y en `13_especificacion_vistas_ui.md`, y la base de datos en `12_modelo_de_datos.md`.
 
-**Metodo:** el diagrama refleja el codigo real de `backend/src`. Cada componente cita sus
-archivos, el Bounded Context al que pertenece y el ADR que lo justifica
+**Como lo hicimos:** la primera version de este catalogo la armamos el 22/10 con 20 componentes, leyendo
+`backend/src` archivo por archivo. Al dia siguiente reorganizamos el backend en arquitectura hexagonal y
+tuvimos que rehacerlo por capas (C01 a C27); desde entonces le fuimos agregando los componentes de la voz,
+de Vertex y del reporte de problemas, hasta llegar a C38. Los adaptadores de credenciales (bcrypt y JWT) y el glosario cultural se sumaron al catalogo al final como C39 a C41. Por eso la numeracion no sigue el orden del
+diagrama. Cada
+componente cita sus archivos, el Bounded Context al que pertenece y el ADR que lo justifica
 (`11_decisiones_de_arquitectura_ADR.md`).
 
 **Organizacion:** la API sigue una **arquitectura hexagonal (puertos y adaptadores)** dentro del
-monolito modular (ADR-013): el dominio y los casos de uso estan en el centro y no dependen de
+monolito modular (ADR-013). La escogimos porque queriamos poder cambiar la base de datos o el motor de
+traduccion sin reescribir las reglas, y eso fue justo lo que paso despues con Vertex. El dominio y los casos de uso estan en el centro y no dependen de
 Express, de la base de datos ni de los motores de IA; cada dependencia externa entra por un puerto
 y se conecta con un adaptador. La composicion (`src/composicion.js`) es el unico lugar que conoce
 los adaptadores concretos. Las reglas de dependencia se verifican con dependency-cruiser
-(`backend/.dependency-cruiser.cjs`, `npm run arch:check`). El chequeo corre en el CI en cada pull request y hoy no marca ninguna violacion: el hash de contrasenas (bcrypt) y los tokens (JWT) tambien entran por puertos (`Hasheador` y `FirmadorTokens`).
+(`backend/.dependency-cruiser.cjs`, `npm run arch:check`). El chequeo corre en el CI en cada pull request y hoy no marca ninguna violacion. No siempre fue asi: hasta el 05/11 marcaba dos, porque los casos de uso importaban bcrypt y jsonwebtoken directamente; ese dia los pasamos detras de los puertos `Hasheador` y `FirmadorTokens`.
 
 ---
 
@@ -70,6 +75,8 @@ flowchart LR
             tw["C32 Transcriptor Whisper"]
             dg["C37 Detector de genero"]
             sv["C33-C35 Sintetizadores<br/>ElevenLabs, Azure, OpenAI"]
+            cr["C39-C40 Hasheador bcrypt<br/>y Firmador JWT"]
+            gl["C41 Glosario cultural"]
         end
         comp["<b>C27 Composicion</b><br/>[composicion.js]<br/>elige y conecta adaptadores"]
     end
@@ -86,6 +93,8 @@ flowchart LR
     tw -.->|cumple Transcriptor| puertos
     dg -.->|cumple DetectorGenero| puertos
     sv -.->|cumplen Sintetizador| puertos
+    cr -.->|cumplen Hasheador y FirmadorTokens| puertos
+    mq & mc & mv -->|pistas de modismos| gl
     tw --> whisper
     sv --> eleven
     mq --> ollama
@@ -100,7 +109,7 @@ flowchart LR
     classDef nucleo fill:#C6E0B4,stroke:#548235,color:#000000
     class app,ollama,claude,whisper,eleven externo
     class db contenedor
-    class http,rutas,ses,mq,mc,mv,mr,rs,rq,nt,cf,tw,dg,sv,comp componente
+    class http,rutas,ses,mq,mc,mv,mr,rs,rq,nt,cf,tw,dg,sv,cr,gl,comp componente
     class ucC,ucS,ucV,ucT,ucK,ucR,ucZ,val,err,ana,pro,exv,puertos nucleo
 ```
 
@@ -113,6 +122,8 @@ flowchart LR
 ---
 
 ## Catalogo de componentes
+
+Esta tabla es la que mas consultamos cuando hay que cambiar algo: dice en que archivo vive cada pieza y que decision la respalda. Si un componente no aparece aqui, o aparece con otro archivo, el que manda es el codigo y hay que corregir la tabla.
 
 | # | Componente | Capa | Bounded Context | Responsabilidad | Archivo(s) | Patron / ADR |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -154,35 +165,38 @@ flowchart LR
 | C36 | Motor Vertex | Salida | Traduccion | Cumple `MotorTraduccion` con Claude Sonnet en Google Vertex AI (SDK oficial, credenciales de Google); tiempo limite de 30 s y sin reintentos del SDK. | `src/adaptadores/traduccion/vertex.js` | ADR-020 |
 | C37 | Detector de genero | Salida | Voz | Cumple `DetectorGenero`: decodifica el audio con ffmpeg y estima el pitch; menos de 160 Hz hombre, mas de 180 Hz mujer, en medio no decide. | `src/adaptadores/audio/genero.js` | ADR-019 |
 | C38 | Caso de uso Problemas | Aplicacion | Reportes de Calidad | Reportar un problema general de la app (con limite de 10 por hora por usuario) y revision del administrador. | `src/aplicacion/problemas.js`, `src/adaptadores/http/rutas/problemas.js` | ADR-010 |
+| C39 | Hasheador bcrypt | Salida | Identidad y Acceso | Cumple `Hasheador`: hash y comparacion de contrasenas y de codigos de recuperacion con bcrypt (costo 10 para contrasenas y 8 para codigos). | `src/adaptadores/credenciales/bcrypt.js` | ADR-006, ADR-013 |
+| C40 | Firmador JWT | Salida | Identidad y Acceso | Cumple `FirmadorTokens`: firma y verifica el token de acceso con JWT (HS256); no arranca sin secreto. | `src/adaptadores/credenciales/jwt.js` | Token-Based Auth (5.1) / ADR-006, ADR-013 |
+| C41 | Glosario cultural | Salida | Traduccion | Busca en `glosario.json` los modismos paisas y neoyorquinos que trae el mensaje (sin tildes, primero las expresiones mas largas, maximo 15) y se los pasa al constructor de prompt como ejemplos; si el archivo no esta, se traduce sin pistas. | `src/adaptadores/traduccion/glosario.js`, `glosario.json` | ADR-020 |
 
 ---
 
 ## Bounded Contexts
 
-Cada contexto agrupa componentes y las entidades del modelo (`12_modelo_de_datos.md`) que gobierna.
+Los Bounded Contexts salen del modelo de dominio y nos sirven para no mezclar responsabilidades: por ejemplo, la traduccion no tiene tablas propias y no deberia escribir en la base. Cada contexto agrupa componentes y las entidades del modelo (`12_modelo_de_datos.md`) que gobierna.
 En el codigo se reconocen por el caso de uso y por el namespace del repositorio.
 
 | Bounded Context | Componentes | Namespace del repositorio | Entidades principales |
 | --- | --- | --- | --- |
-| Identidad y Acceso | C02, C06, C08, C09, C24 | `usuarios`, `tokens`, `sesiones`, `recuperaciones` | Usuario, TokenRefresco, SesionRevocada, Recuperacion |
+| Identidad y Acceso | C02, C06, C08, C09, C24, C39, C40 | `usuarios`, `tokens`, `sesiones`, `recuperaciones` | Usuario, TokenRefresco, SesionRevocada, Recuperacion |
 | Conversaciones y Mensajes | C03, C10 | `conversaciones`, `mensajes` | Conversacion, LenguajePorConversacion, MensajeOriginal, MensajeDestino |
-| Traduccion | C11, C16, C18-C21 | - (servicio, sin tablas propias) | - |
+| Traduccion | C11, C16, C18-C21, C36, C41 | - (servicio, sin tablas propias) | - |
 | Catalogo de Idiomas | C04, C12 | `catalogo` | Pais, Region, Lenguaje, LenguajeRegion, Canal, Entonacion |
-| Reportes de Calidad | C05, C13 | `reportes` | Reporte |
-| Voz | C28-C35 | - (audio en memoria, sin tablas) | - |
+| Reportes de Calidad | C05, C13, C38 | `reportes` | Reporte |
+| Voz | C28-C35, C37 | - (audio en memoria, sin tablas) | - |
 | Plataforma (transversal) | C01, C07, C14, C15, C17, C22, C23, C25-C27 | - | - |
 
 ---
 
-## Trazabilidad: requerimiento -> componente
+## Trazabilidad: de requerimiento a componente
 
-Completa la cadena requisito -> historia -> impacto de `05_requisitos_funcionales_y_no_funcionales.md` hasta el componente que lo realiza.
+En `05_requisitos_funcionales_y_no_funcionales.md` cada requisito ya esta amarrado a una historia y a un impacto del mapa. Aqui cerramos esa cadena hasta el codigo, para poder responder en que parte del backend se cumple cada requisito.
 
 | Requerimiento | Componentes que lo realizan |
 | --- | --- |
 | REQ-TRAD-001 (mensaje hablado) | C03, C10, C30, C32; grabacion con `expo-audio` en la app (ADR-014) |
 | REQ-TRAD-002 (mensaje escrito 1-5000) | C10, C14 |
-| REQ-TRAD-003 (traducir con tono/modismos + nota) | C10, C11, C18/C19/C20, C21, C16 |
+| REQ-TRAD-003 (traducir con tono/modismos + nota) | C10, C11, C36 (principal), C18/C19/C20, C21, C41, C16 |
 | REQ-TRAD-004 (voz natural con emocion) | C10 (`ritmo_voz`), C28, C29, C31, C33-C35; `expo-speech` de respaldo en la app |
 | REQ-TRAD-005 (entregar por el mismo canal) | C10 |
 | REQ-CONV-001 (idioma/region destino valida) | C10, C14, C22 (`regionValidaParaLenguaje`) |
@@ -194,8 +208,8 @@ Completa la cadena requisito -> historia -> impacto de `05_requisitos_funcionale
 | REQ-CONV-007 (ver mios, negar ajenos) | C10 (`delUsuario`), C06 |
 | REQ-CONV-008 (renombrar 3-80) | C10, C14 (`validarNombreConversacion`) |
 | REQ-CONV-009 (eliminar con cascada) | C10, C22 (`conversaciones.eliminar`) |
-| REQ-USR-001 (registro + consentimiento) | C02, C08, C14 |
-| REQ-USR-002 (login + bloqueo + refresco) | C02, C08, C09 |
+| REQ-USR-001 (registro + consentimiento) | C02, C08, C14, C39 |
+| REQ-USR-002 (login + bloqueo + refresco) | C02, C08, C09, C39, C40 |
 | REQ-USR-003 (codigo de recuperacion) | C02, C08, C24 |
 | REQ-USR-004 (logout invalida tokens) | C02, C08, C09 |
 | REQ-USR-005 (eliminar cuenta) | C02, C08 |

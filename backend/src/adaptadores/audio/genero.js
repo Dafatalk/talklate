@@ -1,17 +1,12 @@
-// Adaptador del puerto DetectorGenero (ver puertos/index.js): estima el genero de quien habla por la
-// AGUDEZA de su voz (frecuencia fundamental / pitch). Reemplaza al metodo anterior, que lo inferia del
-// texto y fallaba sobre todo en ingles (pocas marcas de genero).
-//
-// Decodifica el audio (m4a/aac/webm/...) a PCM mono 16-bit con ffmpeg y estima el pitch por
-// autocorrelacion. Es un apoyo para elegir la voz de salida, NO determina la identidad de la persona.
-// Si ffmpeg no esta instalado, el audio es muy corto o el pitch cae en la banda ambigua, devuelve
-// genero null y quien llama cae al metodo anterior (texto) o al default (ver conversaciones.js).
+// Estima el genero de quien habla por el tono (pitch) de la voz, solo para elegir la voz de salida.
+// Antes se deducia del texto y fallaba mucho en ingles. Si no hay ffmpeg o el resultado es dudoso
+// devuelve null y se usa lo que diga el texto.
 const { spawn } = require('node:child_process');
 const { generoPorPitch } = require('../../dominio/prosodia');
 
 const SAMPLE_RATE = 16000;
 
-// Decodifica cualquier formato de audio a PCM mono 16-bit LE con ffmpeg (stdin -> stdout).
+// Pasa el audio a PCM mono 16-bit con ffmpeg.
 function decodificarPCM(audio, { ffmpegPath = 'ffmpeg', timeoutMs = 15000 } = {}) {
   return new Promise((resolve, reject) => {
     const ff = spawn(ffmpegPath, ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0', '-f', 's16le', '-ac', '1', '-ar', String(SAMPLE_RATE), 'pipe:1']);
@@ -31,9 +26,8 @@ function decodificarPCM(audio, { ffmpegPath = 'ffmpeg', timeoutMs = 15000 } = {}
   });
 }
 
-// Estima la frecuencia fundamental (Hz) de un PCM mono 16-bit por autocorrelacion normalizada. Recorre
-// la senal en cuadros, ignora silencios y cuadros sin un pico claro, y devuelve la MEDIANA de los
-// cuadros con voz (robusta ante errores de octava). null si no hay suficiente voz confiable.
+// Frecuencia fundamental en Hz por autocorrelacion, cuadro por cuadro. Se usa la mediana porque
+// aguanta mejor los errores de octava.
 function estimarF0(pcm, sampleRate = SAMPLE_RATE, { fMin = 70, fMax = 400 } = {}) {
   const n = Math.floor(pcm.length / 2);
   if (n < sampleRate * 0.2) return null; // menos de 200 ms de audio
@@ -72,7 +66,6 @@ function crearDetectorGeneroPitch({ ffmpegPath = process.env.FFMPEG_PATH || 'ffm
   return {
     nombre: 'pitch',
     disponible: () => !!habilitado,
-    // { audio: Buffer } -> { genero: 'hombre'|'mujer'|null, f0: number|null }
     async detectar({ audio } = {}) {
       if (!habilitado || !audio || !audio.length) return { genero: null, f0: null };
       try {
@@ -80,7 +73,7 @@ function crearDetectorGeneroPitch({ ffmpegPath = process.env.FFMPEG_PATH || 'ffm
         const f0 = estimarF0(pcm);
         return { genero: generoPorPitch(f0), f0: f0 ? Number(f0.toFixed(1)) : null };
       } catch {
-        return { genero: null, f0: null }; // ffmpeg ausente o fallo de decodificacion: cae al metodo anterior
+        return { genero: null, f0: null }; // sin ffmpeg o audio que no se pudo leer
       }
     },
   };

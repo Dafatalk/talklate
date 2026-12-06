@@ -1,6 +1,5 @@
-// Adaptador del puerto Cifrador (ver puertos/index.js): cifrado en reposo del contenido de los
-// mensajes con AES-256-GCM (convenciones/seguridad.md seccion 6). La clave llega desde la
-// composicion (variable TALKLATE_CLAVE_CIFRADO); en desarrollo se usa una clave fija y se avisa.
+// Cifra el texto de los mensajes con AES-256-GCM antes de guardarlo.
+// Sin TALKLATE_CLAVE_CIFRADO, fuera de produccion se usa una clave fija y se avisa en el log.
 const crypto = require('node:crypto');
 const log = require('../../compartido/log');
 
@@ -21,7 +20,7 @@ function crearCifradorAesGcm({ secreto, produccion = false } = {}) {
     return PREFIJO + [iv, c.getAuthTag(), datos].map((b) => b.toString('base64')).join(':');
   }
 
-  // Textos guardados antes del cifrado (sin prefijo) se devuelven tal cual
+  // Mensajes guardados antes de tener cifrado no traen prefijo
   function descifrar(valor) {
     if (typeof valor !== 'string' || !valor.startsWith(PREFIJO)) return valor;
     const [iv, tag, datos] = valor.slice(PREFIJO.length).split(':').map((p) => Buffer.from(p, 'base64'));

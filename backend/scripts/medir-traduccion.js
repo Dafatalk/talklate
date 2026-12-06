@@ -1,7 +1,5 @@
-// Mide los drivers DRV-01 (tiempo por traduccion) y DRV-02 (modismos adaptados, no literales)
-// con la cadena de motores configurada (por defecto: Qwen local -> Claude -> reglas).
-//   npm run medir                 -> imprime el informe
-//   npm run medir -- informe.md   -> ademas lo guarda en un archivo
+// Mide cuanto tarda cada traduccion y si los modismos salen adaptados o literales.
+// Uso: npm run medir [-- informe.md]
 process.env.TALKLATE_LOGS = process.env.TALKLATE_LOGS || 'silencio';
 const fs = require('node:fs');
 const traductor = require('../src/composicion').crearTraduccion();

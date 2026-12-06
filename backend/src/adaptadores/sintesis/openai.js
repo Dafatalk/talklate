@@ -1,6 +1,5 @@
-// Adaptador del puerto Sintetizador con la API compatible con OpenAI (POST .../audio/speech).
-// Con gpt-4o-mini-tts la emocion va como instruccion en lenguaje natural; tambien sirve un servidor
-// local compatible (Kokoro-FastAPI, openedai-speech), que ignora la instruccion pero suena natural.
+// API de voz de OpenAI (.../audio/speech). gpt-4o-mini-tts recibe la emocion como instruccion;
+// servidores locales como Kokoro-FastAPI ignoran la instruccion pero tambien sirven.
 const { expresionPara, localeVoz } = require('../../dominio/voz');
 
 const ACENTO = { 'es-CO': 'con acento colombiano', 'es-MX': 'con acento mexicano', 'es-ES': 'con acento de Espana', 'es-AR': 'con acento argentino', 'en-US': 'with an American accent', 'en-GB': 'with a British accent' };

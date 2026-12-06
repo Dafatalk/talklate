@@ -4,21 +4,45 @@
 
 **Version:** 1.0 (29/10/2026)
 
-Este es el documento de entrada a la arquitectura de TalkLate. Describe la **arquitectura
-construida** y **justifica cada decision con su ADR** (`11_decisiones_de_arquitectura_ADR.md`)
-y el driver que la obliga (`06_drivers_de_arquitectura.md`). Cada afirmacion apunta al codigo
-real (`backend/src`, `frontend/`).
+Este documento es la puerta de entrada a la arquitectura de TalkLate. Aqui contamos como quedo
+construida la aplicacion y por que la hicimos asi. Para cada decision remitimos a su ADR
+(`11_decisiones_de_arquitectura_ADR.md`) y al driver que la motivo (`06_drivers_de_arquitectura.md`),
+y cuando nombramos un archivo es el que esta en `backend/src` o en `frontend/`.
+
+## Como llegamos a esta arquitectura
+
+Esta arquitectura no salio de una sola vez. La fuimos armando entre agosto y noviembre de 2026, y varias piezas que hoy parecen obvias fueron en su momento la segunda o la tercera opcion. Contamos el recorrido en orden porque explica algo que a primera vista puede extranar: por que en este documento hay ADR reemplazados y uno revertido.
+
+**Agosto a comienzos de octubre: primero el problema, despues la tecnologia.** El 15 de agosto subimos el primer commit con el contexto del proyecto, y la mentoria de ese mismo dia con el profesor Wider Farid Sanchez se fue completa en la vision, el modelo de dominio y el mapa de impacto. En ese momento el archivo del stack decia "por decidir" en cada linea. No sabiamos si el motor de traduccion lo ibamos a construir, a contratar o a mezclar, y si teniamos claro que esa iba a ser la decision mas critica. Las semanas siguientes las dedicamos al mapa de impacto, las historias de usuario, las epicas y la priorizacion por valor.
+
+**14 de octubre: construir para poder decidir.** En la reunion presencial de esa semana el profesor nos dijo que podiamos empezar a construir y justificar despues con drivers y ADR, siempre que las alternativas que mostraramos fueran reales. Ese dia Diego subio el template Luna, que ya habiamos comprado, y armamos una prueba de concepto: la app en Expo, la API en Node.js con Express y una base SQLite que no pedia instalar nada. Para traducir escogimos Qwen corriendo local con Ollama, con Claude Sonnet como plan B y un motor de reglas como ultimo recurso. La idea era no pagar por mensaje ni sacar los textos a terceros mientras validabamos el producto.
+
+**15 de octubre: de SQLite a SurrealDB.** Un dia despues Julian cambio la base a SurrealDB (PR #29). El modelo de dominio tiene muchas relaciones y combinaciones unicas, y queriamos que esas reglas vivieran tambien en la base y no solo en el codigo. El cambio no fue gratis. Descubrimos que nuestro esquema no cargaba en la version 2.x, que mandar usuario y clave en cada consulta costaba unos 38 ms por consulta (unos 420 ms por mensaje) hasta que pasamos a un token de sesion, y que renovar la sesion tenia que hacerse en un solo paso para que dos pedidos al mismo tiempo no terminaran con dos sesiones. SQLite no se fue del todo: se quedo como la base de las pruebas.
+
+**22 y 23 de octubre: la revision critica y el paso a hexagonal.** Julian escribio la primera version de este documento y le hicimos una revision critica. Salieron dos cosas incomodas. La primera, que nuestro monolito era modular mas de nombre que de hecho: las rutas HTTP mezclaban reglas de negocio, acceso a datos y cifrado, y la traduccion conocia cada motor por su nombre. La segunda, que tal vez nos convenia volver a PostgreSQL. Para lo primero reorganizamos la API en puertos y adaptadores (ADR-013, PR #34) sin tocar el contrato de la API, y las mismas pruebas siguieron pasando contra SQLite y contra SurrealDB. Para lo segundo lo discutimos y decidimos quedarnos con SurrealDB. En la bitacora dejamos anotado que no queriamos sostenerla solo con el argumento de que nos la habia recomendado el profesor, sino con razones tecnicas, y esas son las que quedaron en ADR-012. La hexagonal ademas nos dejo una salida por si nos equivocabamos: cambiar de base es escribir un adaptador nuevo.
+
+**Finales de octubre a noviembre: la voz, tres intentos.** La voz fue lo que mas cambiamos. El dictado del teclado no funcionaba parejo en Expo Go y no nos dejaba medir la voz, asi que pasamos a grabar en el celular y transcribir con Whisper en el servidor (ADR-014). Para la voz de salida probamos primero Azure Speech y OpenAI (ADR-015), y el 29 de octubre apostamos por VoiceStudio con IndexTTS 2 para tener emocion local y sin costo (ADR-016). En la Mac no usaba la GPU y tardaba unos 30 segundos por frase, algo imposible en una conversacion, asi que el 5 de noviembre lo revertimos y entro ElevenLabs (ADR-019). Ese mismo dia pasamos bcrypt y JWT detras de sus propios puertos para que el chequeo de capas quedara limpio en el CI, y poco despues agregamos la deteccion del genero de quien habla a partir de la agudeza del audio.
+
+**12 de noviembre: Claude en Vertex como motor principal.** Para nosotros la prioridad siempre fue la calidad cultural de la traduccion (DRV-02), y Qwen local tiene la capacidad de un modelo de 7B parametros. Hicimos entonces lo que ADR-004 ya dejaba previsto y pasamos a Claude Sonnet como motor principal, servido por Google Vertex AI para no guardar una clave de API en el codigo (ADR-020). Tampoco salio a la primera: ese dia intentamos usar `claude-sonnet-5-5`, vimos que no teniamos acceso en nuestro proyecto de Google y volvimos a `claude-sonnet-4-6`. Con este cambio aceptamos dos costos que antes no teniamos: el texto de los mensajes sale a Google Cloud y cada traduccion se paga.
+
+Mirando el recorrido completo, la aplicacion cambio de base de datos, de motor de traduccion y de motor de voz sin que tuvieramos que reescribir el nucleo. Para nosotros esa es la mejor prueba de que separar el sistema en puertos valio la pena.
+
+Lo mas dificil, sin embargo, no fue la tecnologia sino la traduccion en si: lograr que un mensaje conservara su matiz cultural y que en el otro idioma sonara con una jerga y una emocion equivalentes, respetando ademas el acento y la forma de hablar de cada region. Si volvieramos a empezar, estudiariamos desde el principio como se comporta la IA por si sola frente a jergas, emociones y modismos, antes de construir alrededor de ella. Entender eso nos tomo mucho mas tiempo del que planeamos.
 
 ## Como leer esta entrega
 
+Partimos la arquitectura en varios documentos porque en uno solo no cabia sin volverse ilegible.
+Si el lector tiene poco tiempo, le sugerimos empezar por este y seguir con el de decisiones (ADR);
+los demas son el detalle de cada vista.
+
 | Documento | Vista C4 / tema | Contenido |
 | --- | --- | --- |
-| `07_arquitectura.md` (este) | Sintesis y justificacion | Todas las vistas amarradas y justificadas por ADR |
+| `07_arquitectura.md` (este) | Sintesis y justificacion | Resumen de las vistas y de por que las escogimos |
 | `06_drivers_de_arquitectura.md` | Drivers | Requisitos que obligan decisiones (DRV-01 a DRV-08) |
 | `08_stack_tecnologico.md` | Stack | Tecnologia por capa y alternativas evaluadas |
 | `09_diagramas_c4.md` | C4 Niveles 1 y 2 | Contexto del sistema y contenedores |
 | `10_componentes.md` | C4 Nivel 3 (API) | Componentes internos de la API TalkLate |
-| `11_decisiones_de_arquitectura_ADR.md` | Decisiones | 18 ADR con contexto, alternativas y consecuencias |
+| `11_decisiones_de_arquitectura_ADR.md` | Decisiones | 20 ADR con contexto, alternativas y consecuencias |
 | `12_modelo_de_datos.md` | Datos | Modelo de dominio, reglas y correspondencia con la base |
 | `diagramas/arquitectura_talklate.html` | Vista general interactiva | Diagrama de arquitectura (Archify) con el flujo de voz |
 | `diagramas/arquitectura_hexagonal.html` | Vista interactiva del backend | Nucleo, 9 puertos y adaptadores (Archify) |
@@ -36,14 +60,15 @@ TalkLate es una arquitectura **cliente-servidor** de tres contenedores:
 - **Base de datos** SurrealDB 3.x, detras de un patron **Repository** que permite usar SQLite
   en pruebas (ADR-012, responde a DRV-04, DRV-08).
 
-El corazon del producto -traducir conservando tono, intencion, emocion y modismos- vive en tres
-subsistemas que dependen de motores de IA, cada uno detras de un puerto y con respaldo:
+El corazon del producto, que es traducir conservando tono, intencion, emocion y modismos, vive en
+subsistemas que dependen de motores de IA. Cada uno esta detras de un puerto y tiene respaldo, y fue
+justamente aqui donde mas cambiamos de tecnologia durante el proyecto:
 
 | Subsistema | Puerto | Motores (en orden) | ADR | Drivers |
 | --- | --- | --- | --- | --- |
 | Transcripcion de voz | `Transcriptor` | Whisper (API compatible con OpenAI: whisper.cpp o faster-whisper locales) | ADR-014 | DRV-01, DRV-06 |
-| Traduccion cultural | `MotorTraduccion` | Claude Sonnet en Google Vertex AI -> motor de reglas, con Circuit Breaker (Qwen local queda como adaptador alternativo) | ADR-004, ADR-020 | DRV-01, DRV-02, DRV-05 |
-| Voz con emocion | `Sintetizador` | ElevenLabs -> Azure Speech -> OpenAI -> voz del celular | ADR-015, ADR-019 | DRV-02, DRV-05, DRV-06 |
+| Traduccion cultural | `MotorTraduccion` | Claude Sonnet en Google Vertex AI y luego el motor de reglas, con Circuit Breaker (Qwen local queda como adaptador alternativo) | ADR-004, ADR-020 | DRV-01, DRV-02, DRV-05 |
+| Voz con emocion | `Sintetizador` | ElevenLabs; si falla, Azure Speech, OpenAI y por ultimo la voz del celular | ADR-015, ADR-019 | DRV-02, DRV-05, DRV-06 |
 | Genero de quien habla | `DetectorGenero` | Pitch del audio con ffmpeg; si no se decide, lo infiere el modelo desde el texto | - | DRV-02 |
 
 La entonacion de un mensaje hablado se estima en el dominio (`dominio/prosodia.js`) con el
@@ -54,7 +79,7 @@ tono viaja al prompt de traduccion y al sintetizador, que lo convierte en emocio
 Por dentro, la API sigue una **arquitectura hexagonal (puertos y adaptadores)** (ADR-013): el
 dominio y los casos de uso estan en el centro y no dependen de Express, de la base ni de los
 motores de IA; cada dependencia externa entra por un puerto (`Repositorio`, `MotorTraduccion`,
-`Transcriptor`, `Sintetizador`, `Notificador`, `Cifrador`, `Hasheador`, `FirmadorTokens`) y se conecta con un adaptador. Las
+`Transcriptor`, `Sintetizador`, `DetectorGenero`, `Notificador`, `Cifrador`, `Hasheador`, `FirmadorTokens`) y se conecta con un adaptador. Las
 reglas de dependencia entre capas se verifican con dependency-cruiser
 (`npm run arch:check`). El chequeo corre en el CI en cada pull request y hoy no marca ninguna violacion: el hash de contrasenas (bcrypt) y los tokens (JWT) tambien entran por puertos (`Hasheador` y `FirmadorTokens`).
 
@@ -80,7 +105,10 @@ flowchart LR
 
 ## 2. Como la arquitectura responde a los drivers
 
-Por cada driver: que se decidio (ADR), con que mecanismo del codigo se realiza y como se comprueba.
+Esta es la tabla que mas usamos para preparar la sustentacion. Por cada driver ponemos que
+decidimos (ADR), en que parte del codigo se ve esa decision y como la comprobamos. No todo esta
+igual de solido: en DRV-01, por ejemplo, la latencia de Claude y de ElevenLabs todavia hay que
+medirla, y preferimos dejarlo escrito asi antes que darlo por cumplido.
 
 | Driver | Decision (ADR) | Mecanismo en el codigo | Como se comprueba |
 | --- | --- | --- | --- |
@@ -121,12 +149,14 @@ completo en `09_diagramas_c4.md`. Justificacion por contenedor:
 
 ### 5.1 API TalkLate
 
-Detalle completo (componentes, bounded contexts y trazabilidad requisito -> componente) en
-`10_componentes.md`. En resumen, en capas hexagonales: Adaptador HTTP (rutas, sesion, limites)
--> Casos de uso (cuentas, sesiones, conversaciones, traduccion, voz, catalogo, reportes) ->
-Dominio (reglas, prosodia, voz) y Puertos <- Adaptadores de salida (motores Claude (Vertex), Qwen y
-reglas; transcriptor Whisper; sintetizadores ElevenLabs, Azure y OpenAI; detector de genero; repositorios
-SurrealDB y SQLite; notificador; cifrador), conectados por la Composicion.
+El detalle completo (componentes, bounded contexts y trazabilidad de cada requisito hasta su
+componente) esta en `10_componentes.md`. La API esta organizada en capas hexagonales.
+El adaptador HTTP (rutas, sesion, limites) recibe la peticion y llama a los casos de uso (cuentas,
+sesiones, conversaciones, traduccion, voz, catalogo, reportes). Los casos de uso se apoyan en el
+dominio (reglas, prosodia, voz) y en los puertos. Del otro lado de los puertos estan los adaptadores
+de salida: los motores Claude (Vertex), Qwen y reglas; el transcriptor Whisper; los sintetizadores
+ElevenLabs, Azure y OpenAI; el detector de genero; los repositorios SurrealDB y SQLite; el
+notificador y el cifrador. La composicion es la que conecta todo al arrancar.
 
 ### 5.2 App movil
 
@@ -192,6 +222,10 @@ flowchart TB
     class nav,pAuth,pChat,pHist,pAdmin,pPerfil,auth,convs,tema,chat,bvoz,input,burbuja,nueva,sel,apicli,grab,vozc,reglas componente
 ```
 
+La tabla siguiente baja el diagrama a archivos concretos. Parte de lo que se ve en pantalla viene
+del template Luna (la burbuja animada, por ejemplo, parte del AiCircle del template) y el resto lo
+escribimos nosotros encima de su sistema de componentes.
+
 | Componente | Responsabilidad | Archivo(s) | ADR |
 | --- | --- | --- | --- |
 | Navegacion | Rutas y layout (drawer, pantallas) | `app/_layout.tsx`, `app/(drawer)/`, `app/[...404].tsx` | ADR-001 |
@@ -202,7 +236,7 @@ flowchart TB
 | BurbujaVoz | Burbuja animada que representa la IA: escucha (ondas), traduce (gira) y habla | `components/talklate/BurbujaVoz.tsx` | ADR-014 |
 | TranslatorInput + MessageBubble | Modo chat: escribir o grabar, mostrar y reproducir la traduccion | `components/talklate/*` | ADR-007 |
 | Grabacion | Graba con `expo-audio`, mide el volumen cada 100 ms y detecta el fin de la frase (1.5 s de silencio) | `lib/grabacion.ts` | ADR-014 |
-| Cliente API | REST a `/api/v1`; **refresco automatico del token** (401 -> renueva una vez con guardia single-flight -> repite) | `lib/api.ts` | ADR-006, ADR-011 |
+| Cliente API | REST a `/api/v1`; **refresco automatico del token** (ante un 401 renueva una vez, con guardia single-flight, y repite la peticion) | `lib/api.ts` | ADR-006, ADR-011 |
 | Voz | Pide la voz natural con emocion a la API (`POST /voz`) y la reproduce; si no hay motor, usa `expo-speech` con tono y velocidad ajustados | `lib/voz.ts` | ADR-015 |
 
 > Justificacion: la App es delgada a proposito (ADR-002: la logica vive en la API). La app solo
@@ -347,13 +381,15 @@ flowchart LR
 
 ## 9. Patrones aplicados
 
-Patrones del catalogo de la convencion del proyecto:
+Estos son los patrones del catalogo de nuestra convencion que de verdad aparecen en el codigo.
+Algunos los escogimos desde el principio (Request-Reply, Repository) y otros llegaron cuando el
+proyecto los pidio, como la cadena de respaldo de la voz despues de los cambios de motor:
 
 | Patron | Donde | ADR |
 | --- | --- | --- |
 | Request-Reply | API REST sincrona por turno | ADR-002, ADR-011 |
 | Circuit Breaker (con degradacion aceptable) | Caso de uso de traduccion (`aplicacion/traduccion.js`) | ADR-004 |
-| Cadena de respaldo (fallback) | Caso de uso de voz (`aplicacion/voz.js`): ElevenLabs -> Azure -> OpenAI -> voz del celular | ADR-015 |
+| Cadena de respaldo (fallback) | Caso de uso de voz (`aplicacion/voz.js`): ElevenLabs, luego Azure, luego OpenAI y por ultimo la voz del celular | ADR-015 |
 | Token-Based Authentication | Sesion JWT + refresco rotativo | ADR-006 |
 | Repository | Puerto `Repositorio` con dos adaptadores (`adaptadores/persistencia/`) | ADR-012 |
 | Puertos y adaptadores (hexagonal) | Toda la API: dominio, casos de uso, puertos, adaptadores y composicion | ADR-013 |
@@ -366,7 +402,10 @@ Event Sourcing, Strangler Fig): ver la nota en `11_decisiones_de_arquitectura_AD
 
 ## 10. Indice de decisiones (ADR)
 
-Detalle completo en `11_decisiones_de_arquitectura_ADR.md`. Resumen de que resuelve cada una:
+Son 20 decisiones y no todas siguen vigentes: ADR-003 (SQLite) la reemplazo ADR-012, y ADR-016
+(VoiceStudio) la revertimos con ADR-019. Las dejamos en la lista a proposito, porque cuentan como fue
+cambiando el proyecto. El detalle completo esta en `11_decisiones_de_arquitectura_ADR.md`; aqui va
+un resumen de que resuelve cada una:
 
 | ADR | Decision | Driver |
 | --- | --- | --- |
@@ -395,6 +434,10 @@ Detalle completo en `11_decisiones_de_arquitectura_ADR.md`. Resumen de que resue
 
 ## 11. Riesgos tecnicos y mitigaciones
 
+Estos son los riesgos que hoy vemos nosotros mismos. Varios llegaron con el paso a servicios de nube
+en noviembre (costo por uso, texto que sale a terceros, dependencia de internet) y los aceptamos
+sabiendo lo que implicaban, a cambio de una mejor traduccion y una voz mas natural.
+
 | Riesgo | Impacto | Mitigacion |
 | --- | --- | --- |
 | La latencia de Claude (Vertex), Whisper y ElevenLabs supera DRV-01 | Conversacion lenta | Medicion con `npm run medir` y `npm run medir:voz` antes de cada demostracion; si la voz natural tarda, la app usa la voz del celular |
@@ -409,10 +452,14 @@ Detalle completo en `11_decisiones_de_arquitectura_ADR.md`. Resumen de que resue
 
 ## 12. Trazabilidad global
 
-La cadena completa que recorre el proyecto:
+La idea es que cualquier pieza del sistema se pueda rastrear hasta la vision. La cadena que
+seguimos en el proyecto es esta:
 
-**Vision** (`01_vision_y_contexto.md`) -> **Impacto** (`02_mapa_de_impacto.md`) -> **Historia**
-(`03_historias_de_usuario.md`) -> **Requisito** (`05_requisitos_funcionales_y_no_funcionales.md`)
--> **Driver** (`06_drivers_de_arquitectura.md`) -> **ADR** (`11_decisiones_de_arquitectura_ADR.md`)
--> **Componente** (`10_componentes.md` y seccion 5.2) -> **Evidencia** (pruebas del backend,
-`npm run medir` y `npm run medir:voz`).
+1. **Vision** (`01_vision_y_contexto.md`).
+2. **Impacto** (`02_mapa_de_impacto.md`).
+3. **Historia** (`03_historias_de_usuario.md`).
+4. **Requisito** (`05_requisitos_funcionales_y_no_funcionales.md`).
+5. **Driver** (`06_drivers_de_arquitectura.md`).
+6. **ADR** (`11_decisiones_de_arquitectura_ADR.md`).
+7. **Componente** (`10_componentes.md` y seccion 5.2).
+8. **Evidencia** (pruebas del backend, `npm run medir` y `npm run medir:voz`).

@@ -3,7 +3,13 @@
 **Fase 2 - Especificacion de requerimientos**
 
 **Version:** 1.0 (29/10/2026). Hoja de calculo de apoyo: `anexos/Mapa_de_Impacto.xlsx`.
-**Metodologia:** Impact Mapping (Gojko Adzic): Why (objetivo) -> Who (actores, en terminos positivos) -> How (impacto SMART: el beneficio que obtiene el actor) -> What (entregable = epica, que agrupa modulos del sistema y se abre en historias de usuario).
+**Metodologia:** Impact Mapping (Gojko Adzic): Why (objetivo), Who (actores, en terminos positivos), How (impacto SMART: el beneficio que obtiene el actor) y What (entregable = epica, que agrupa modulos del sistema y se abre en historias de usuario).
+
+## Como llegamos a este mapa
+
+El mapa de impacto no nos salio a la primera. En agosto lo teniamos apenas esbozado y en la mentoria del 15 de agosto de 2026 lo retomamos en vivo con el profesor Wider Farid Sanchez Garzon. Ahi hicimos juntos el ejercicio con el Cliente Traductor: escogimos el impacto de traducir un mensaje en tiempo real, de ese impacto salio el entregable que en ese momento llamamos "Traductor de mensajes" y alcanzamos a redactar las dos primeras historias (entrar el mensaje hablando y escribiendolo). El profe nos insistio en dos cosas que terminaron marcando todo el documento: los actores se escriben en terminos positivos, es decir, quien ayuda a lograr la meta, y el impacto se redacta como objetivo SMART y no como una funcionalidad.
+
+Despues de esa sesion seguimos desglosando por nuestra cuenta los demas entregables. En la primera version teniamos a la Inteligencia Artificial como un actor mas, con tres impactos propios: detectar el acento y el tono, mejorar el modelo con el tiempo y conservar los modismos del hablante. Cuando lo revisamos vimos que no encajaba, porque la IA no es alguien que gane algo con la app, es la pieza del sistema que hace la traduccion. Por eso el 14 de octubre la sacamos como actor; lo que tenia sentido de esos impactos quedo dentro de los impactos del Cliente Traductor y del Administrador, y detectar el acento por el sonido de la voz quedo fuera del alcance del MVP. En una de las reuniones de octubre el profe tambien nos ayudo a cerrar las epicas: quitarles el "Modulo de" del nombre, dejar la configuracion de idiomas dentro de la conversacion, separar la administracion de idiomas y regiones como algo del administrador y reconocer al Interlocutor como actor aunque no opere la app. Por ultimo, el 23 de octubre reordenamos todo de mayor a menor valor para que coincidiera con los sprints, sin tocar los IDs de las historias.
 
 ## Why - Objetivo
 
@@ -20,6 +26,8 @@ Objetivo (SMART): al cierre de la liberacion 3 (08/01/2027), al menos 10 persona
 ## Who / How / What
 
 Ordenado de mayor a menor valor, el mismo criterio con que se llenan los sprints. "Desde P" es la prioridad de la historia mas valiosa de ese impacto (ver `14_planificacion_de_sprints.md`).
+
+Para leer la tabla conviene tomar cada fila como una frase completa: este actor quiere lograr este impacto, si no lo logra le pasa esto, lo que gana es esto, lo construimos dentro de esta epica y sabemos que lo logramos cuando se cumple el indicador de la ultima columna. Las filas estan ordenadas por valor y no por el orden en que se programan las cosas. La pregunta que mas nos hicimos fue por que registrarse aparece tan abajo si casi todas las apps empiezan por ahi. La respuesta, que el profe nos ayudo a ver y que compartimos, es que el valor de TalkLate esta en traducir con el matiz cultural; una cuenta sin traductor no le sirve a nadie. Por eso los primeros impactos son de traduccion, voz y conversacion, y lo de cuentas, reportes y administracion queda en valor medio o bajo.
 
 | # | Valor | Actor | Impacto (How) | Problema si no se logra | Beneficio | Entregable (epica) | Indicador SMART |
 | --- | --- | --- | --- | --- | --- | --- | --- |
