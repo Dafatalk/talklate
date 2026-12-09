@@ -1,15 +1,15 @@
-# Medicion de traduccion (DRV-01 y DRV-02)
+# Medición de traducción (DRV-01 y DRV-02)
 
-Este archivo lo genera el script `npm run medir` y lo dejamos como esta porque es la unica medicion registrada que tenemos. Hay que leerlo con cuidado: la corrida es del 14/10, el dia de la prueba de concepto, y uso solo el **motor de reglas** (sin Qwen ni Claude). Ese motor se construyo con estos mismos modismos, asi que el 14 de 15 no prueba que TalkLate adapte bien la cultura; solo prueba que el script funciona. Tambien se nota en la tabla que varias frases quedan a medio traducir ("I'm fed up of tanto work") y que algunas regiones de ejemplo (Mexico) ya no estan en el alcance.
+Este archivo lo genera el script `npm run medir` y lo dejamos como está porque es la única medición registrada que tenemos. Hay que leerlo con cuidado: la corrida es del 14/10, el día de la prueba de concepto, y usó solo el **motor de reglas** (sin Qwen ni Claude). Ese motor se construyó con estos mismos modismos, así que el 14 de 15 no prueba que TalkLate adapte bien la cultura; solo prueba que el script funciona. También se nota en la tabla que varias frases quedan a medio traducir ("I'm fed up of tanto work") y que algunas regiones de ejemplo (México) ya no están en el alcance.
 
-Despues de eso el motor principal paso a ser Claude Sonnet en Google Vertex AI (ADR-020). Con ese motor hemos medido tiempos a mano varias veces, pero no hay una corrida formal guardada aqui. Para repetirla: `cd backend && npm run medir -- ../arquitectura/medicion_traduccion.md`.
+Después de eso el motor principal pasó a ser Claude Sonnet en Google Vertex AI (ADR-020). Con ese motor hemos medido tiempos a mano varias veces, pero no hay una corrida formal guardada aquí. Para repetirla: `cd backend && npm run medir -- ../arquitectura/medicion_traduccion.md`.
 
 Fecha: 2026-10-14T20:47:15.650Z · Cadena de motores: local
 
-- **DRV-01 tiempo por traduccion:** p50 = 0 ms, p95 = 19 ms (objetivo: p95 <= 3000 ms en texto).
+- **DRV-01 tiempo por traducción:** p50 = 0 ms, p95 = 19 ms (objetivo: p95 <= 3000 ms en texto).
 - **DRV-02 modismos adaptados:** 14 de 15 (93 %).
 
-| Mensaje | Traduccion | Motor | ms | Cultural |
+| Mensaje | Traducción | Motor | ms | Cultural |
 | --- | --- | --- | --- | --- |
 | Hay que ponerse las pilas con el trabajo | We need to get cracking on the work | local | 19 | si |
 | Parce, que chimba de plan | Parce, that's awesome of plan | local | 1 | si |

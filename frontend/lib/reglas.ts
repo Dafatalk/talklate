@@ -22,7 +22,7 @@ export function validarRegistro(f: FormRegistro, hoy: Date = new Date()): Record
   if (!f.apellido.trim()) e.apellido = 'Ingresa tu apellido';
   if (!REGEX_CORREO.test(f.correo.trim())) e.correo = 'El formato del correo es invalido';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.fecha) || Number.isNaN(Date.parse(f.fecha))) e.fecha = 'Usa el formato AAAA-MM-DD';
-  else if (edad(f.fecha, hoy) < 13) e.fecha = 'Debes tener al menos 13 anos para crear una cuenta';
+  else if (edad(f.fecha, hoy) < 13) e.fecha = 'Debes tener al menos 13 años para crear una cuenta';
   if (!passwordSegura(f.password)) e.password = 'Minimo 8 caracteres, una mayuscula, un numero y un simbolo';
   if (!f.acepta) e.acepta = 'Debes aceptar la politica de tratamiento de datos';
   return e;
