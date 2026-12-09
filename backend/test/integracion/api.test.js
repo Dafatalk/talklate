@@ -78,7 +78,7 @@ test('registro: validaciones, consentimiento y edad (Usuario-RN-1 a RN-4, Ley 15
   assert.match(sinConsentimiento.datos.message, /tratamiento de datos/);
   const menor = await api('POST', '/auth/registro', { ...usuarioBase, fecha_nacimiento: `${new Date().getFullYear() - 10}-01-01` });
   assert.equal(menor.estado, 422);
-  assert.match(menor.datos.message, /13 anos/);
+  assert.match(menor.datos.message, /13 años/);
   const ok = await api('POST', '/auth/registro', usuarioBase);
   assert.equal(ok.estado, 201);
   assert.equal(ok.cabeceras.get('location'), '/api/v1/usuarios/yo');

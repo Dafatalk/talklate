@@ -21,7 +21,7 @@ test('registro valido y errores por campo', () => {
   assert.deepEqual(validarRegistro(valido, hoy), {});
   const e = validarRegistro({ ...valido, correo: 'malo', fecha: '2015-01-01', acepta: false }, hoy);
   assert.deepEqual(Object.keys(e).sort(), ['acepta', 'correo', 'fecha']);
-  assert.match(e.fecha, /13 anos/);
+  assert.match(e.fecha, /13 años/);
   assert.equal(validarRegistro({ ...valido, fecha: '10/05/2000' }, hoy).fecha, 'Usa el formato AAAA-MM-DD');
 });
 

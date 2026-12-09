@@ -21,24 +21,24 @@ const FUENTE = 'Calibri';
 const ANCHO = 9360; // carta con margenes de 1 pulgada (DXA)
 
 const DOCS = [
-  ['01_vision_y_contexto', 'Vision y contexto'],
+  ['01_vision_y_contexto', 'Visión y contexto'],
   ['02_mapa_de_impacto', 'Mapa de impacto'],
   ['03_historias_de_usuario', 'Historias de usuario'],
-  ['04_criterios_de_aceptacion', 'Criterios de aceptacion'],
+  ['04_criterios_de_aceptacion', 'Criterios de aceptación'],
   ['05_requisitos_funcionales_y_no_funcionales', 'Requisitos funcionales y no funcionales'],
   ['06_drivers_de_arquitectura', 'Drivers de arquitectura'],
   ['07_arquitectura', 'Arquitectura'],
-  ['08_stack_tecnologico', 'Stack tecnologico'],
+  ['08_stack_tecnologico', 'Stack tecnológico'],
   ['09_diagramas_c4', 'Diagramas C4'],
   ['10_componentes', 'Componentes de la API'],
   ['11_decisiones_de_arquitectura_ADR', 'Decisiones de arquitectura (ADR)'],
   ['12_modelo_de_datos', 'Modelo de datos'],
-  ['13_especificacion_vistas_ui', 'Especificacion de vistas y UI'],
-  ['14_planificacion_de_sprints', 'Planificacion de sprints'],
+  ['13_especificacion_vistas_ui', 'Especificación de vistas y UI'],
+  ['14_planificacion_de_sprints', 'Planificación de sprints'],
   ['15_plan_de_liberaciones', 'Plan de liberaciones'],
   ['16_matriz_sensibilidad_datos', 'Matriz de sensibilidad de datos'],
-  ['17_politica_tratamiento_datos', 'Politica de tratamiento de datos personales'],
-  ['18_piramide_de_pruebas', 'Piramide de pruebas'],
+  ['17_politica_tratamiento_datos', 'Política de tratamiento de datos personales'],
+  ['18_piramide_de_pruebas', 'Pirámide de pruebas'],
   ['19_seguridad_trivy', 'Seguridad con Trivy'],
   ['20_owasp_llm_top10', 'OWASP Top 10 para aplicaciones con LLM'],
 ];
@@ -223,21 +223,21 @@ function portada(titulo, subtitulo) {
   return [
     new Paragraph({ spacing: { before: 2400 }, children: [] }),
     linea('TalkLate', { size: 64, bold: true, color: AZUL, after: 120 }),
-    linea('Traduccion en tiempo real con conciencia cultural y emocional', { size: 24, italics: true, color: '595959', after: 600 }),
+    linea('Traducción en tiempo real con conciencia cultural y emocional', { size: 24, italics: true, color: '595959', after: 600 }),
     new Paragraph({ alignment: AlignmentType.CENTER, border: { top: { style: BorderStyle.SINGLE, size: 12, color: AZUL, space: 12 }, bottom: { style: BorderStyle.SINGLE, size: 12, color: AZUL, space: 12 } }, spacing: { after: 240, line: 240, lineRule: LineRuleType.AUTO }, children: [new TextRun({ text: titulo, size: 40, bold: true, color: AZUL })] }),
     ...(subtitulo ? [linea(subtitulo, { size: 22, color: '595959', after: 1600 })] : [new Paragraph({ spacing: { after: 1600 }, children: [] })]),
     linea('Trabajo de grado', { size: 22, bold: true }),
     linea('Julian David Diaz Medina', { size: 22 }),
     linea('Diego Alejandro Franco Atehortua', { size: 22, after: 360 }),
     linea('Director: Wider Farid Sanchez Garzon', { size: 22, after: 360 }),
-    linea('Version 1.1 - Noviembre de 2026', { size: 20, color: '595959' }),
+    linea('Versión 1.3 - Diciembre de 2026', { size: 20, color: '595959' }),
     new Paragraph({ children: [new PageBreak()] }),
   ];
 }
 function cabeceraPie(titulo) {
   return {
     headers: { default: new Header({ children: [new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: GRIS, space: 4 } }, tabStops: [{ type: TabStopType.RIGHT, position: ANCHO }], children: [new TextRun({ text: 'TalkLate', bold: true, color: AZUL, size: 16 }), new TextRun({ text: `\t${titulo}`, color: '7F7F7F', size: 16 })] })] }) },
-    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Pagina ', size: 16, color: '7F7F7F' }), new TextRun({ children: [PageNumber.CURRENT], size: 16, color: '7F7F7F' }), new TextRun({ text: ' de ', size: 16, color: '7F7F7F' }), new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 16, color: '7F7F7F' })] })] }) },
+    footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Página ', size: 16, color: '7F7F7F' }), new TextRun({ children: [PageNumber.CURRENT], size: 16, color: '7F7F7F' }), new TextRun({ text: ' de ', size: 16, color: '7F7F7F' }), new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 16, color: '7F7F7F' })] })] }) },
   };
 }
 const pagina = { page: { size: { width: 12240, height: 15840 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } };
@@ -268,7 +268,7 @@ async function guardar(nombre, d) {
         { properties: pagina, ...cabeceraPie(titulo), children: hijos },
       ],
     });
-    await guardar(`${String(i + 1).padStart(2, '0')}_${titulo.replace(/[^A-Za-z0-9]+/g, '_').replace(/_+$/, '')}.docx`, d);
+    await guardar(`${String(i + 1).padStart(2, '0')}_${titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/_+$/, '')}.docx`, d);
   }
   // Documento consolidado
   figura = 0;
@@ -279,11 +279,11 @@ async function guardar(nombre, d) {
     capitulos.push(...cuerpo(doc, 0, ctx));
   });
   const d = new Document({
-    creator: 'Equipo TalkLate', title: 'TalkLate - Documento de analisis, requisitos y arquitectura', styles: estilos, numbering: numeracion(ctx.listaId + 1),
+    creator: 'Equipo TalkLate', title: 'TalkLate - Documento de análisis, requisitos y arquitectura', styles: estilos, numbering: numeracion(ctx.listaId + 1),
     features: { updateFields: true },
     sections: [
-      { properties: pagina, children: portada('Documento de analisis, requisitos y arquitectura', 'Vision, mapa de impacto, historias, requisitos, drivers, arquitectura, decisiones, datos, planificacion, pruebas y seguridad') },
-      { properties: pagina, ...cabeceraPie('Documento de analisis, requisitos y arquitectura'), children: [
+      { properties: pagina, children: portada('Documento de análisis, requisitos y arquitectura', 'Visión, mapa de impacto, historias, requisitos, drivers, arquitectura, decisiones, datos, planificación, pruebas y seguridad') },
+      { properties: pagina, ...cabeceraPie('Documento de análisis, requisitos y arquitectura'), children: [
         new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun('Contenido')] }),
         new TableOfContents('Contenido', { hyperlink: true, headingStyleRange: '1-2' }),
         new Paragraph({ children: [new PageBreak()] }),

@@ -1,10 +1,10 @@
-# Convenciones - App movil Expo (React Native) + NativeWind
+# Convenciones - App móvil Expo (React Native) + NativeWind
 
-**Fase 0 - manual por tecnologia (agregado al decidir el stack en F3).**
+**Fase 0 - manual por tecnología (agregado al decidir el stack en F3).**
 
-La app parte del template Luna (ADR-007), asi que buena parte de estas reglas son las del template: si ya existe un
-componente que sirve, lo usamos en vez de crear otro. Lo que agregamos nosotros es sobre todo donde va la logica
-propia de TalkLate y como la probamos. El detalle de que archivos vienen del template y cuales escribimos esta en
+La app parte del template Luna (ADR-007), así que buena parte de estas reglas son las del template: si ya existe un
+componente que sirve, lo usamos en vez de crear otro. Lo que agregamos nosotros es sobre todo donde va la lógica
+propia de TalkLate y cómo la probamos. El detalle de qué archivos vienen del template y cuáles escribimos está en
 `frontend/README.md`.
 
 ## Estructura
@@ -26,12 +26,12 @@ frontend/
   `Header`, `ThemeScroller`.
 - Estilos con `className` (Tailwind) y siempre con variante clara y oscura (`bg-light-primary dark:bg-dark-primary`).
 - TypeScript estricto; `npm run typecheck` sin errores.
-- La logica que no depende de la interfaz va en `lib/` para poder probarla.
-- Mensajes de la app en espanol y cortos; los errores del servidor se muestran tal cual (ya vienen en espanol).
-- La URL del API se resuelve sola (`apiBase()`); para otra direccion usar `EXPO_PUBLIC_API_URL`.
+- La lógica que no depende de la interfaz va en `lib/` para poder probarla.
+- Mensajes de la app en español y cortos; los errores del servidor se muestran tal cual (ya vienen en español).
+- La URL del API se resuelve sola (`apiBase()`); para otra dirección usar `EXPO_PUBLIC_API_URL`.
 - Las dependencias se instalan con `npm install --legacy-peer-deps`.
 
 ## Pruebas
 - `npm test` (reglas), `npm run typecheck` y `npm run export:web` (comprueba que la app compila).
 - Los cambios en pantallas los probamos siempre en el celular con Expo Go. Esa prueba es manual;
-  la unica prueba automatica de la interfaz es la de Playwright sobre la version web (`e2e/`).
+  la única prueba automática de la interfaz es la de Playwright sobre la versión web (`e2e/`).
